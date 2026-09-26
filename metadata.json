@@ -1,0 +1,6 @@
+{
+  "name": "Prime Tech Group",
+  "description": "Prime Tech Group – Inform, Innovate & Inspire. Multidisciplinary engineering, IoT solutions, Prime Journal of Science, Engineering & Innovation (PJSEI), publication, patents & research consultancy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
