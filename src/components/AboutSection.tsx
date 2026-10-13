@@ -25,7 +25,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   onNavigate,
 }) => {
   const specializedDomains = [
-    "Engineering Innovation",
+    "Engineering & Innovation",
     "IoT Development",
     "Product Design & 3D Printing",
     "Applied Research & Simulation",
