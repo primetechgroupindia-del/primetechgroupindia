@@ -43,7 +43,7 @@ export type PublishedBook = {
 export const PUBLISHED_BOOKS: PublishedBook[] = [
   {
     id: "book-mumbai-agriculture-economics",
-    title: "Indian Agriculture Economics",
+    title: "Indian Agriculture Economics TY BA",
     subtitle: "भारतीय कृषी अर्थशास्त्र • T.Y.B.A. Economics Semester-V",
     badge: "University of Mumbai (NEP 2020)",
     targetAudience: "T.Y.B.A. Economics Semester-V Students, Researchers & Academicians",
