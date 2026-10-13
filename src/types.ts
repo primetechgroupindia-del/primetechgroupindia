@@ -8,7 +8,7 @@ export type DomainCategory =
   | "Data Science"
   | "Agriculture Engineering"
   | "Biomedical Engineering"
-  | "Mechatronics"
+  | "Mechatronics & Robotics "
   | "Environmental Engineering"
   | "Renewable Energy";
 
