@@ -1,0 +1,282 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer utilities {
+  .bento-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .bento-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 1.25rem;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.6),
+      rgba(241, 245, 249, 0.3) 50%,
+      rgba(203, 213, 225, 0.4)
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .dark .bento-card::before {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.12),
+      rgba(255, 255, 255, 0.03) 50%,
+      rgba(59, 130, 246, 0.15)
+    );
+  }
+
+  .bento-glow-blue {
+    background: radial-gradient(
+      600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      rgba(37, 99, 235, 0.08),
+      transparent 40%
+    );
+  }
+
+  .bento-glow-gold {
+    background: radial-gradient(
+      600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      rgba(245, 158, 11, 0.08),
+      transparent 40%
+    );
+  }
+
+  /* Grid Background Pattern */
+  .bg-bento-grid {
+    background-image: radial-gradient(rgba(30, 64, 175, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .dark .bg-bento-grid {
+    background-image: radial-gradient(rgba(147, 197, 253, 0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
+
+/* Glassmorphic utilities */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+}
+
+.dark .glass-panel {
+  background: rgba(11, 23, 44, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(30, 58, 110, 0.5);
+}
+
+/* Custom scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.5);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.7);
+}
+
+/* =====================================================================
+   3D / MOTION UI LAYER  (visual only – no logic depends on these rules)
+   ===================================================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: rgba(245, 158, 11, 0.35);
+  color: inherit;
+}
+
+/* Scrollbar upgrade */
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #2563eb, #f59e0b);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #1d4ed8, #d97706);
+}
+.dark ::-webkit-scrollbar-track {
+  background: #0b1730;
+}
+
+/* Scroll progress bar */
+.fx-progress {
+  background: linear-gradient(90deg, #2563eb, #6366f1 50%, #f59e0b);
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.6);
+  will-change: transform;
+}
+
+/* Cursor spotlight */
+.fx-cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 520px;
+  height: 520px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 45;
+  background: radial-gradient(
+    circle at center,
+    rgba(37, 99, 235, 0.09),
+    rgba(245, 158, 11, 0.05) 40%,
+    transparent 68%
+  );
+  transition: opacity 0.4s ease;
+  will-change: transform;
+}
+.fx-cursor-glow-dark {
+  background: radial-gradient(
+    circle at center,
+    rgba(96, 165, 250, 0.14),
+    rgba(245, 158, 11, 0.06) 40%,
+    transparent 68%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Scroll reveal: 3D rise (keyframe has only "from" so it ends at the natural style) */
+.fx-pre {
+  opacity: 0;
+}
+@keyframes fx-rise {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(0, 36px, -60px) rotateX(10deg) scale(0.97);
+    filter: blur(6px);
+  }
+}
+.fx-rise {
+  animation: fx-rise 0.85s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Tilting card depth */
+.fx-tilting {
+  box-shadow: 0 24px 48px -16px rgba(11, 37, 69, 0.38), 0 8px 18px -8px rgba(37, 99, 235, 0.25) !important;
+  will-change: transform;
+  position: relative;
+  z-index: 2;
+}
+.dark .fx-tilting {
+  box-shadow: 0 24px 56px -16px rgba(0, 0, 0, 0.7), 0 0 28px -6px rgba(96, 165, 250, 0.25) !important;
+}
+
+/* Hero headline: animated gradient */
+@keyframes fx-gradient-pan {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+#home h1 > span {
+  background-size: 220% 100%;
+  animation: fx-gradient-pan 6s ease-in-out infinite alternate;
+}
+
+/* Hero logo float */
+@keyframes fx-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1.5deg);
+  }
+}
+.fx-float {
+  animation: fx-float 5s ease-in-out infinite;
+  filter: drop-shadow(0 16px 24px rgba(11, 37, 69, 0.25));
+}
+
+/* Button polish across the page */
+main button:not(:disabled) {
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity;
+  transition-duration: 0.25s;
+}
+main button:not(:disabled):hover {
+  box-shadow: 0 10px 22px -10px rgba(37, 99, 235, 0.45);
+}
+main button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* Section headings: subtle depth */
+main section h2 {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 30px rgba(37, 99, 235, 0.12);
+}
+.dark main section h2 {
+  text-shadow: 0 10px 30px rgba(96, 165, 250, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .fx-float,
+  #home h1 > span {
+    animation: none;
+  }
+  .fx-rise {
+    animation: none;
+  }
+  .fx-pre {
+    opacity: 1;
+  }
+}
+
+/* Page switch animation (each menu item opens its own page) */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, 24px, -40px) rotateX(3deg);
+  }
+}
+.page-enter {
+  animation: page-enter 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+}
+
+/* =====================================================================
+   SUPER ADMIN / CMS layer
+   ===================================================================== */
+/* Elements hidden by the Super Admin (visible, dimmed, while editing so they can be restored) */
+html:not(.pt-editing) [data-pt-hidden] {
+  display: none !important;
+}
+html.pt-editing [data-pt-hidden] {
+  opacity: 0.3;
+  outline: 2px dashed #ef4444;
+}
+html.pt-editing a,
+html.pt-editing button {
+  cursor: crosshair !important;
+}
