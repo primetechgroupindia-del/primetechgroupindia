@@ -7,7 +7,7 @@ import { google } from "googleapis";
 import { getDb } from "./src/db/index.ts";
 import { appointments, inquiries, googleForms, customDomains } from "./src/db/schema.ts";
 import { eq, desc } from "drizzle-orm";
-import { registerCmsRoutes } from "./server/cms.ts";
+import { registerCmsRoutes, requireAdmin } from "./server/cms.ts";
 
 dotenv.config();
 
@@ -15,6 +15,9 @@ const app = express();
 const PORT = 3000;
 
 app.use(express.json({ limit: "10mb" }));
+
+// Visitor inquiries and domain settings are for the logged-in admin only
+app.use(["/api/admin/inquiries", "/api/domains"], requireAdmin);
 
 // Initialize Gemini client lazily/safely
 const getGeminiClient = () => {
@@ -701,4 +704,3 @@ if (!process.env.VERCEL) {
 }
 
 export default app;
-
