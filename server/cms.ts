@@ -78,7 +78,7 @@ const verifyToken = (token: string | undefined): { email: string } | null => {
   }
 };
 
-const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
+export const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : undefined;
   const session = verifyToken(token);
