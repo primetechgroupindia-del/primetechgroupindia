@@ -1,5 +1,11 @@
 {
+  "buildCommand": "vite build && esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=build/app.mjs",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/index.js": { "includeFiles": "firebase-applet-config.json" }
+  },
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
