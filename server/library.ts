@@ -20,7 +20,7 @@ async function supabase(route: string, init: RequestInit = {}): Promise<any> {
   if (!url || !key) throw new Error("Supabase is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.");
   const res = await fetch(url + route, {
     ...init,
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(init.headers || {}) },
+    headers: { apikey: key, ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}), "Content-Type": "application/json", ...(init.headers || {}) },
   });
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;

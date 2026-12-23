@@ -1,3 +1,4 @@
+import { authFetch } from "../cms/api";
 import React, { useState, useEffect } from "react";
 import { UserCheck, BookOpen, Layers, ShieldCheck, Download, CheckCircle, Clock, X, BarChart3, Users, Mail, Calendar, RefreshCw } from "lucide-react";
 
@@ -31,7 +32,7 @@ export const PortalsModal: React.FC<PortalsModalProps> = ({ isOpen, onClose, dar
   const fetchAdminData = async () => {
     setLoadingAdmin(true);
     try {
-      const res = await fetch("/api/admin/inquiries");
+      const res = await authFetch("/api/admin/inquiries");
       const data = await res.json();
       if (data.records) setRecords(data.records);
       if (data.adminEmail) setAdminEmail(data.adminEmail);
@@ -50,7 +51,7 @@ export const PortalsModal: React.FC<PortalsModalProps> = ({ isOpen, onClose, dar
 
   const updateStatus = async (id: string, newStatus: "Pending Admin Review" | "Confirmed" | "Completed") => {
     try {
-      await fetch("/api/admin/inquiries/status", {
+      await authFetch("/api/admin/inquiries/status", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status: newStatus }),

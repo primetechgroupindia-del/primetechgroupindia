@@ -1,3 +1,4 @@
+import { authFetch } from "../cms/api";
 import React, { useState, useEffect } from "react";
 import {
   Globe,
@@ -55,7 +56,7 @@ export const CustomDomainModal: React.FC<CustomDomainModalProps> = ({
   const fetchDomains = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/domains");
+      const res = await authFetch("/api/domains");
       const data = await res.json();
       if (data.domains) {
         setDomains(data.domains);
@@ -86,7 +87,7 @@ export const CustomDomainModal: React.FC<CustomDomainModalProps> = ({
     setSubmitting(true);
     setStatusMessage(null);
     try {
-      const res = await fetch("/api/domains", {
+      const res = await authFetch("/api/domains", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -123,7 +124,7 @@ export const CustomDomainModal: React.FC<CustomDomainModalProps> = ({
     setVerifyingId(domainObj.id);
     setStatusMessage(null);
     try {
-      const res = await fetch("/api/domains/verify", {
+      const res = await authFetch("/api/domains/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -151,7 +152,7 @@ export const CustomDomainModal: React.FC<CustomDomainModalProps> = ({
 
   const handleSetPrimary = async (id: number) => {
     try {
-      const res = await fetch("/api/domains/primary", {
+      const res = await authFetch("/api/domains/primary", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
@@ -167,7 +168,7 @@ export const CustomDomainModal: React.FC<CustomDomainModalProps> = ({
   const handleDelete = async (id: number) => {
     if (!confirm("Are you sure you want to remove this custom domain configuration?")) return;
     try {
-      const res = await fetch(`/api/domains/${id}`, {
+      const res = await authFetch(`/api/domains/${id}`, {
         method: "DELETE",
       });
       if (res.ok) {

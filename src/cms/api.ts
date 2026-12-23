@@ -54,3 +54,12 @@ export async function adminFetch<T = any>(url: string, init: RequestInit = {}): 
   if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
   return data as T;
 }
+
+/** Like fetch, but sends the admin login token. */
+export const authFetch = (url: string, init: RequestInit = {}) => {
+  const token = getToken();
+  return fetch(url, {
+    ...init,
+    headers: { ...(init.headers || {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  });
+};

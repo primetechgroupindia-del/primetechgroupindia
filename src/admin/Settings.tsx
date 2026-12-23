@@ -1,3 +1,4 @@
+import { authFetch } from "../cms/api";
 import React, { useEffect, useState } from "react";
 import { Download, ExternalLink, RotateCcw, Upload } from "lucide-react";
 import { SITE_ROUTES } from "../routes";
@@ -145,7 +146,7 @@ export const InquiriesView: React.FC = () => {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/inquiries");
+      const res = await authFetch("/api/admin/inquiries");
       const d = await res.json();
       setRows((d.records || []).slice().sort((a: InquiryRecord, b: InquiryRecord) => (a.timestamp < b.timestamp ? 1 : -1)));
     } finally {
@@ -156,7 +157,7 @@ export const InquiriesView: React.FC = () => {
     load();
   }, []);
   const setStatus = async (id: string, status: string) => {
-    await fetch("/api/admin/inquiries/status", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status }) });
+    await authFetch("/api/admin/inquiries/status", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status }) });
     setRows((r) => r.map((x) => (x.id === id ? { ...x, status } : x)));
   };
   return (
