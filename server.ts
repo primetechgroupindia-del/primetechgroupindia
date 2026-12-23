@@ -2,7 +2,6 @@ import "dotenv/config"; // must stay first so .env is read before other modules
 import express from "express";
 import path from "path";
 import dotenv from "dotenv";
-import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import { google } from "googleapis";
 import { getDb } from "./src/db/index.ts";
@@ -677,6 +676,7 @@ registerCmsRoutes(app);
 // Start Express and Vite Middleware
 async function startServer() {
   if (process.env.NODE_ENV !== "production") {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
@@ -695,5 +695,10 @@ async function startServer() {
   });
 }
 
-startServer();
+// On Vercel the app is exported and run as a function, so it must not listen on a port
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+export default app;
 
