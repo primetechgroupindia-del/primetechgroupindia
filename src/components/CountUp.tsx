@@ -16,7 +16,7 @@ export const CountUp: React.FC<{ value: string }> = ({ value }) => {
       io.disconnect();
       const start = performance.now();
       const tick = (now: number) => {
-        const p = Math.min(1, (now - start) / 1300);
+        const p = Math.min(1, Math.max(0, now - start) / 1300); // the first frame can be stamped before "start"
         setShown(`${Math.round(target * (1 - Math.pow(1 - p, 4)))}${m[2]}`);
         if (p < 1) raf = requestAnimationFrame(tick);
       };
