@@ -12,8 +12,8 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { ChatMessage } from "../types";
-import { guideAnswer } from "../lib/guide";
-import { routeById } from "../routes";
+import { COMPANY_INFO } from "../data/companyData";
+import { pushSearch } from "../lib/router";
 import { PrimeTechLogo } from "./PrimeTechLogo";
 
 interface ChatbotDrawerProps {
@@ -23,7 +23,7 @@ interface ChatbotDrawerProps {
   onNavigate: (id: string) => void;
 }
 
-type Message = ChatMessage & { pages?: string[] };
+type Message = ChatMessage & { links?: { id: string; label: string }[] };
 
 export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode, ask, onNavigate }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -32,7 +32,7 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode, ask, onN
     {
       id: "msg-0",
       sender: "bot",
-      text: "Hello! Ask me about projects, IoT, books, research papers or patents. You can write in English, मराठी or हिंदी.",
+      text: "Hello! Ask me about our books, journal, projects, IoT, patents or services. You can write in English, मराठी or हिंदी.",
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     },
   ]);
@@ -51,10 +51,12 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode, ask, onN
   }, [messages, isOpen]);
 
   const quickPrompts = [
-    "Contact details for Prashant Raut & Roshan Raut?",
-    "How to file a patent with Prime Tech Group?",
-    "Tell me about ESP32 IoT prototypes.",
-    "How to check IEEE paper plagiarism?",
+    "Which books have you published?",
+    "How do I submit a journal paper?",
+    "माझं पुस्तक कसं प्रकाशित करायचं?",
+    "Project ideas using ESP32",
+    "Steps to file a patent",
+    "Contact numbers",
   ];
 
   const handleSend = async (textToSend?: string) => {
@@ -84,7 +86,8 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode, ask, onN
       const botMsg: Message = {
         id: `bot-${Date.now()}`,
         sender: "bot",
-        ...(data.reply ? { text: data.reply, pages: data.pages } : guideAnswer(query)),
+        text: data.reply,
+        links: data.links,
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       setMessages((prev) => [...prev, botMsg]);
@@ -92,7 +95,8 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode, ask, onN
       const botMsg: Message = {
         id: `bot-err-${Date.now()}`,
         sender: "bot",
-        ...guideAnswer(query),
+        text: `I could not answer just now. Please try again, or contact our team:\n${COMPANY_INFO.contacts.map((c) => `${c.name}: ${c.phone}`).join("\n")}`,
+        links: [{ id: "contact", label: "Contact Us" }],
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       setMessages((prev) => [...prev, botMsg]);
@@ -192,19 +196,22 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode, ask, onN
                   }`}
                 >
                   <p className="leading-relaxed text-sm whitespace-pre-wrap">{msg.text}</p>
-                  {!!msg.pages?.length && (
+                  {!!msg.links?.length && (
                     <div className="flex flex-wrap gap-2 pt-1.5">
-                      {msg.pages.filter(routeById).map((id) => (
+                      {msg.links.map(({ id, label }) => (
                         <button
                           key={id}
                           type="button"
                           onClick={() => {
-                            onNavigate(id);
+                            if (id.startsWith("book:")) {
+                              onNavigate("publication");
+                              pushSearch({ book: id.slice(5) });
+                            } else onNavigate(id);
                             if (window.innerWidth < 640) setIsOpen(false);
                           }}
-                          className="rounded-lg bg-[#0B1E3B] hover:bg-blue-900 dark:bg-blue-700 text-white text-sm font-semibold px-3 py-1.5"
+                          className="rounded-lg bg-[#0B1E3B] hover:bg-blue-900 dark:bg-blue-700 text-white text-left text-sm font-semibold px-3 py-1.5"
                         >
-                          Open {routeById(id)!.label}
+                          Open {label}
                         </button>
                       ))}
                     </div>

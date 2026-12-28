@@ -48,12 +48,17 @@ function clean(b: any): { row?: any; error?: string } {
   return { row };
 }
 
+/** Visible members without private details. */
+export async function publicBoard() {
+  const rows = await supabase(`${TABLE}?select=id,name,role,area,designation,institution,country,expertise,bio,orcid,profile_url,photo_path,sort_order&published=is.true&limit=500`);
+  return byRole(rows).map(({ photo_path, sort_order, email, published, created_at, ...m }) => ({ ...m, photo: photoUrl(photo_path) }));
+}
+
 export function registerBoardRoutes(app: Express, requireAdmin: RequestHandler) {
   // Public: no email addresses, only members the admin has made visible
   app.get("/api/board", handle(async (_req, res) => {
     if (!hasSupabase()) return res.json({ members: [] });
-    const rows = await supabase(`${TABLE}?select=id,name,role,area,designation,institution,country,expertise,bio,orcid,profile_url,photo_path,sort_order&published=is.true&limit=500`);
-    res.json({ members: byRole(rows).map(({ photo_path, sort_order, email, published, created_at, ...m }) => ({ ...m, photo: photoUrl(photo_path) })) });
+    res.json({ members: await publicBoard() });
   }, "The editorial board could not be loaded."));
 
   app.get("/api/admin/board", requireAdmin, handle(async (_req, res) => {
