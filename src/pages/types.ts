@@ -9,5 +9,7 @@ export interface PageProps {
   onOpenEstimator: () => void;
   onOpenSubmitModal: () => void;
   onOpenAppointment: () => void;
+  /** Opens Prime AI with this question */
+  onAsk: (question: string) => void;
   contactPrefillService: string;
 }

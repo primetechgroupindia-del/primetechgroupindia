@@ -39,6 +39,7 @@ app.get("/api/health", (_req, res) => {
     status: "ok",
     company: "Prime Tech Group",
     database: hasSupabase(),
+    ai: !!process.env.GEMINI_API_KEY,
     timestamp: new Date().toISOString(),
   });
 });
@@ -53,10 +54,8 @@ app.post("/api/chat", rateLimit("chat", 30, 15), async (req, res) => {
 
     const ai = getGeminiClient();
     if (!ai) {
-      return res.json({
-        reply:
-          "Thank you for reaching out to Prime Tech Group! Our AI assistant is operating in standard mode. How can we assist you with IoT, Engineering Projects, Book Publications, or Patent Services today?",
-      });
+      // No AI key: the browser answers from the website's own information instead
+      return res.json({ reply: null });
     }
 
     const systemInstruction = `You are "Prime AI", the official AI Assistant for Prime Tech Group (Tagline: Innovation • Engineering • Research • Publication • Intellectual Property).
@@ -79,6 +78,8 @@ Important Note:
 If users ask about prices or quotes, explain that Prime Tech Group provides customized proposals based on specific requirements and scope. Encourage them to contact Prashant Raut (7218974101), Roshan Raut (8007765017), or email primeiot.innovation@gmail.com for an official project proposal.
 
 Tone: Professional, helpful, inspiring, technically knowledgeable, and polite.
+Reply in the language and script of the visitor. Use plain text without markdown, and do not invent prices, dates or guarantees.
+End every answer with one line naming one or two relevant pages, exactly like [[patents,contact]]. Allowed names: about, publication, pjsei-journal, iot, projects, patents, online-services, contact.
 Provide clear concise answers, encourage users to explore services or connect with Prashant Raut and Roshan Raut.`;
 
     // Earlier turns, so follow-up questions make sense. Gemini needs the history to start with the visitor.
@@ -97,15 +98,12 @@ Provide clear concise answers, encourage users to explore services or connect wi
     });
 
     const response = await chat.sendMessage({ message });
-    const reply = response.text || "I am glad to assist you with Prime Tech Group services!";
-
-    return res.json({ reply });
+    const raw = response.text || "";
+    const pages = (raw.match(/\[\[([a-z,\s-]+)\]\]/)?.[1] || "").split(",").map((p) => p.trim()).filter(Boolean).slice(0, 2);
+    return res.json({ reply: raw.replace(/\[\[[^\]]*\]\]/g, "").trim() || null, pages });
   } catch (err: any) {
     console.error("Gemini Chat API Error:", err);
-    return res.json({
-      reply:
-        "Thank you for your message! Our team at Prime Tech Group is ready to assist you. Please feel free to fill out our contact form or contact us on WhatsApp for immediate support.",
-    });
+    return res.json({ reply: null });
   }
 });
 

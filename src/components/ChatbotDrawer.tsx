@@ -12,20 +12,27 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { ChatMessage } from "../types";
+import { guideAnswer } from "../lib/guide";
+import { routeById } from "../routes";
 import { PrimeTechLogo } from "./PrimeTechLogo";
 
 interface ChatbotDrawerProps {
   darkMode: boolean;
+  /** A question sent from the Home page */
+  ask: { text: string; id: number } | null;
+  onNavigate: (id: string) => void;
 }
 
-export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode }) => {
+type Message = ChatMessage & { pages?: string[] };
+
+export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode, ask, onNavigate }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([
+  const [messages, setMessages] = useState<Message[]>([
     {
       id: "msg-0",
       sender: "bot",
-      text: "Hello! I am Prime AI, the technical assistant for Prime Tech Group. How can I assist you with IoT projects, Patent Filings, or Research Paper Services today?",
+      text: "Hello! Ask me about projects, IoT, books, research papers or patents. You can write in English, मराठी or हिंदी.",
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     },
   ]);
@@ -36,7 +43,10 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode }) => {
 
   useEffect(() => {
     if (isOpen) {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      // Show the newest question with its answer below it, without moving the page itself
+      const box = messagesEndRef.current?.parentElement;
+      const asked = box && Array.from(box.querySelectorAll<HTMLElement>("[data-sender=user]")).pop();
+      if (box && asked) box.scrollTo({ top: asked.offsetTop - box.offsetTop - 12 });
     }
   }, [messages, isOpen]);
 
@@ -71,18 +81,18 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode }) => {
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error);
 
-      const botMsg: ChatMessage = {
+      const botMsg: Message = {
         id: `bot-${Date.now()}`,
         sender: "bot",
-        text: data.reply || "Thank you for reaching out to Prime Tech Group!",
+        ...(data.reply ? { text: data.reply, pages: data.pages } : guideAnswer(query)),
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       setMessages((prev) => [...prev, botMsg]);
     } catch (err) {
-      const botMsg: ChatMessage = {
+      const botMsg: Message = {
         id: `bot-err-${Date.now()}`,
         sender: "bot",
-        text: "I could not answer just now. Please try again, or contact our team on WhatsApp or the Contact page.",
+        ...guideAnswer(query),
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       setMessages((prev) => [...prev, botMsg]);
@@ -90,6 +100,14 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode }) => {
       setLoading(false);
     }
   };
+
+  const lastAsk = useRef(0);
+  useEffect(() => {
+    if (!ask || ask.id === lastAsk.current) return;
+    lastAsk.current = ask.id;
+    setIsOpen(true);
+    handleSend(ask.text);
+  }, [ask]);
 
   // Real voice typing, shown only in browsers that support it
   const Recognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -121,7 +139,7 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode }) => {
       {/* Chat Drawer Window */}
       {isOpen && (
         <div
-          className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 h-[500px] rounded-3xl shadow-2xl border flex flex-col overflow-hidden transition-all ${
+          className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 h-[min(560px,calc(100dvh-6rem))] chat-window rounded-3xl shadow-2xl border flex flex-col overflow-hidden transition-all ${
             darkMode ? "bg-slate-950 border-slate-800 text-white" : "bg-white border-slate-200 text-slate-900"
           }`}
         >
@@ -134,11 +152,11 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode }) => {
                   <span>Prime AI Assistant</span>
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                 </h4>
-                <p className="text-xs text-slate-300">Prime Tech Group • Online</p>
+                <p className="text-xs text-slate-300">Prime Tech Group</p>
               </div>
             </div>
 
-            <button onClick={() => setIsOpen(false)} className="text-white/80 hover:text-white p-1">
+            <button onClick={() => setIsOpen(false)} aria-label="Close chat" className="text-white/80 hover:text-white p-1">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -161,7 +179,8 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode }) => {
             {messages.map((msg) => (
               <div
                 key={msg.id}
-                className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
+                data-sender={msg.sender}
+                className={`chat-msg flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
                   className={`max-w-[82%] p-3 rounded-2xl space-y-1 ${
@@ -173,15 +192,31 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode }) => {
                   }`}
                 >
                   <p className="leading-relaxed text-sm whitespace-pre-wrap">{msg.text}</p>
+                  {!!msg.pages?.length && (
+                    <div className="flex flex-wrap gap-2 pt-1.5">
+                      {msg.pages.filter(routeById).map((id) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => {
+                            onNavigate(id);
+                            if (window.innerWidth < 640) setIsOpen(false);
+                          }}
+                          className="rounded-lg bg-[#0B1E3B] hover:bg-blue-900 dark:bg-blue-700 text-white text-sm font-semibold px-3 py-1.5"
+                        >
+                          Open {routeById(id)!.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <span className="text-xs opacity-70 block text-right">{msg.timestamp}</span>
                 </div>
               </div>
             ))}
             {loading && (
               <div className="flex justify-start">
-                <div className="p-3 rounded-2xl bg-slate-800 text-slate-400 text-xs flex items-center space-x-2">
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-400" />
-                  <span>Prime AI is processing...</span>
+                <div role="status" aria-label="Prime AI is typing" className="chat-typing p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 flex gap-1.5">
+                  <span /><span /><span />
                 </div>
               </div>
             )}
@@ -213,6 +248,7 @@ export const ChatbotDrawer: React.FC<ChatbotDrawerProps> = ({ darkMode }) => {
 
             <button
               onClick={() => handleSend()}
+              aria-label="Send"
               disabled={!input.trim()}
               className="p-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 transition"
             >

@@ -56,6 +56,7 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState<boolean>(false);
   const [isBookSubmissionOpen, setIsBookSubmissionOpen] = useState<boolean>(false);
+  const [chatAsk, setChatAsk] = useState<{ text: string; id: number } | null>(null);
   const [contactPrefillService, setContactPrefillService] = useState<string>("");
 
   // ---- Page routing (each menu item opens its own page) ----
@@ -105,6 +106,18 @@ export default function App() {
     }
   }, [darkMode]);
 
+  // Ctrl+K / Cmd+K opens search from any page
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const toggleDarkMode = () => {
     setDarkMode((prev) => !prev);
   };
@@ -150,6 +163,7 @@ export default function App() {
     onOpenEstimator: () => setIsEstimatorOpen(true),
     onOpenSubmitModal: () => setIsBookSubmissionOpen(true),
     onOpenAppointment: () => setIsAppointmentModalOpen(true),
+    onAsk: (text) => setChatAsk({ text, id: Date.now() }),
     contactPrefillService,
   };
   const ActivePage = currentRoute ? PAGE_COMPONENTS[currentRoute.id] : pathname === "/privacy" ? PrivacyPage : NotFoundPage;
@@ -219,7 +233,7 @@ export default function App() {
       <Footer onNavigate={handleMenuNavigate} />
 
       {/* Floating Interactive Assistants & Modals */}
-      <ChatbotDrawer darkMode={darkMode} />
+      <ChatbotDrawer darkMode={darkMode} ask={chatAsk} onNavigate={handleMenuNavigate} />
 
       <EstimatorWidget
         isOpen={isEstimatorOpen}

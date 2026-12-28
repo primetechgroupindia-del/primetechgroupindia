@@ -5,38 +5,43 @@ import { SECTIONS, SectionKey } from "../cms/publications";
 // PDF.js comes from cdnjs, so no extra npm package is needed.
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38";
 
-/** Draws page 1 of the PDF as the book cover. */
+/** Draws page 1 of a PDF as an image. Only the parts of the file that are needed are downloaded. */
+export async function drawPdfCover(url: string, width: number, isCancelled: () => boolean = () => false): Promise<string> {
+  const lib: any = await import(/* @vite-ignore */ `${PDFJS}/pdf.min.mjs`);
+  if (isCancelled()) return "";
+  lib.GlobalWorkerOptions.workerSrc = `${PDFJS}/pdf.worker.min.mjs`;
+  const task = lib.getDocument({ url, disableAutoFetch: true, disableStream: true });
+  try {
+    const page = await (await task.promise).getPage(1);
+    const viewport = page.getViewport({ scale: width / page.getViewport({ scale: 1 }).width });
+    const canvas = document.createElement("canvas");
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    await page.render({ canvasContext: canvas.getContext("2d")!, viewport }).promise;
+    return canvas.toDataURL("image/jpeg", 0.85);
+  } finally {
+    task.destroy();
+  }
+}
+
+/** Book cover taken from the PDF. */
 const PdfCover: React.FC<{ url: string; title: string }> = ({ url, title }) => {
   const [src, setSrc] = useState("");
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    let task: any;
     setSrc("");
     setFailed(false);
-    (async () => {
-      const lib: any = await import(/* @vite-ignore */ `${PDFJS}/pdf.min.mjs`);
-      if (cancelled) return;
-      lib.GlobalWorkerOptions.workerSrc = `${PDFJS}/pdf.worker.min.mjs`;
-      task = lib.getDocument({ url, disableAutoFetch: true, disableStream: true });
-      const page = await (await task.promise).getPage(1);
-      const viewport = page.getViewport({ scale: 700 / page.getViewport({ scale: 1 }).width });
-      const canvas = document.createElement("canvas");
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      await page.render({ canvasContext: canvas.getContext("2d")!, viewport }).promise;
-      if (!cancelled) setSrc(canvas.toDataURL("image/jpeg", 0.85));
-    })()
+    drawPdfCover(url, 700, () => cancelled)
+      .then((img) => !cancelled && setSrc(img))
       .catch((e) => {
         if (cancelled) return;
         console.error("Could not draw the cover:", e);
         setFailed(true);
-      })
-      .finally(() => task?.destroy());
+      });
     return () => {
       cancelled = true;
-      task?.destroy();
     };
   }, [url]);
 

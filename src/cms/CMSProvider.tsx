@@ -65,11 +65,14 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       window.clearTimeout(t);
       const data = await res.json();
       const c = normalizeContent(data.content);
-      applyCollections(c.collections);
       setSaved(c);
       setDraft(deepClone(c));
       setHistory([]);
-      setDataRev((n) => n + 1);
+      // nothing edited yet: the page already shows the right content
+      if (c.version > 0) {
+        applyCollections(c.collections);
+        setDataRev((n) => n + 1);
+      }
     } catch {
       /* offline / API unavailable: site works with built-in content */
     } finally {
@@ -80,6 +83,8 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // initial load + admin session check
   useEffect(() => {
     reload();
+    // A slow server must not keep visitors on a spinner; edits are applied when they arrive
+    const show = window.setTimeout(() => setLoaded(true), 700);
     const token = getToken();
     if (token) {
       adminFetch<{ email: string; storage: string }>("/api/admin/session")
@@ -99,7 +104,10 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setEditModeState(false);
     };
     window.addEventListener("pt-admin-unauthorized", onUnauthorized);
-    return () => window.removeEventListener("pt-admin-unauthorized", onUnauthorized);
+    return () => {
+      window.clearTimeout(show);
+      window.removeEventListener("pt-admin-unauthorized", onUnauthorized);
+    };
   }, [reload]);
 
   const dirty = useMemo(() => !sameJson({ ...draft, version: 0, updatedAt: null, updatedBy: null }, { ...saved, version: 0, updatedAt: null, updatedBy: null }), [draft, saved]);

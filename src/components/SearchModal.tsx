@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Search, X, Layers, ShieldCheck, FileText, BookOpen, ArrowRight } from "lucide-react";
 import { ENGINEERING_PROJECTS } from "../data/projectsData";
 import { PATENT_SERVICES } from "../data/patentData";
 import { ONLINE_SERVICES } from "../data/onlineServicesData";
 import { PUBLISHED_BOOKS, PUBLISHING_SERVICES_LIST } from "../data/publicationData";
 import { PUBLISHED_JOURNAL_PAPERS } from "../data/journalData";
+
+import { useUploads } from "./PublicationShelf";
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -13,15 +15,23 @@ interface SearchModalProps {
   darkMode: boolean;
 }
 
-export const SearchModal: React.FC<SearchModalProps> = ({
-  isOpen,
+/** Mounted only while open, so a new search always starts empty. */
+export const SearchModal: React.FC<SearchModalProps> = (props) => (props.isOpen ? <SearchDialog {...props} /> : null);
+
+const SearchDialog: React.FC<SearchModalProps> = ({
   onClose,
   onNavigate,
   darkMode,
 }) => {
   const [query, setQuery] = useState("");
 
-  if (!isOpen) return null;
+  const uploads = useUploads("books");
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   const filteredProjects = ENGINEERING_PROJECTS.filter(
     (p) =>
@@ -43,6 +53,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   ).slice(0, 3);
 
   const filteredPublications = [
+    ...uploads
+      .filter((u) => `${u.title} ${u.details?.Author || ""} ${u.details?.ISBN || ""}`.toLowerCase().includes(query.toLowerCase()))
+      .map((u) => ({ id: `upload-${u.id}`, title: u.title, subtitle: `${u.details?.Author || ""} ISBN ${u.details?.ISBN || ""}`, section: "publication" })),
     ...PUBLISHED_BOOKS.filter(
       (b) =>
         b.title.toLowerCase().includes(query.toLowerCase()) ||
