@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { COMPANY_INFO } from "../data/companyData";
 import { CircuitHero } from "./CircuitHero";
-import { CountUp } from "./CountUp";
+import { StatsStrip } from "./StatsStrip";
 
 interface HeroSectionProps {
   onNavigate: (sectionId: string) => void;
@@ -93,18 +92,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onOpenAppo
         </div>
       </section>
 
-      <div className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
-        <dl className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-          {COMPANY_INFO.stats.map((stat) => (
-            <div key={stat.label} className="flex flex-col-reverse justify-end">
-              <dt className="text-sm leading-snug text-slate-600 dark:text-slate-400">{stat.label}</dt>
-              <dd className="text-3xl font-bold tabular-nums text-[#0B1E3B] dark:text-white">
-                <CountUp value={stat.count} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <StatsStrip />
     </>
   );
 };

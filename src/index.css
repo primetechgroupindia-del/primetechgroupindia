@@ -169,6 +169,50 @@ button:disabled {
   transition: background-color 0.3s, border-color 0.3s, color 0.3s;
 }
 
+/* Company numbers: odometer wheels joined by a circuit trace */
+.odo {
+  display: inline-flex;
+  line-height: 1.15;
+}
+.odo-window {
+  display: block;
+  height: 1.15em;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+.odo-wheel {
+  display: block;
+  transform: translateY(calc(var(--stop) * -1.15em));
+}
+.odo-wheel > span {
+  display: block;
+  height: 1.15em;
+}
+.odo-sign {
+  color: #fbbf24;
+}
+.stat-line::before,
+.stat-line::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.stat-line::before {
+  width: calc(100% + 1.5rem);
+  height: 2px;
+  background: #fbbf24;
+  transform-origin: left;
+}
+.stat-line::after {
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #071326;
+  border: 2px solid #fbbf24;
+}
+
 /* Books */
 .book3d {
   perspective: 900px;
@@ -309,6 +353,36 @@ main .rounded-3xl.border {
   }
   .circuit-icon {
     animation: chip-in 0.4s var(--ease);
+  }
+
+  .odo-wheel {
+    transition-property: transform;
+    transition-timing-function: cubic-bezier(0.12, 0.85, 0.2, 1);
+  }
+  .odo-wheel[data-run="false"] {
+    transform: none;
+  }
+  .odo-sign {
+    transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.2s;
+  }
+  .odo-sign[data-run="false"] {
+    opacity: 0;
+    transform: scale(0);
+    transition-duration: 0s;
+  }
+  .stat-line::before {
+    transition: transform 0.9s var(--ease) var(--d);
+  }
+  .stat-line::after {
+    transition: scale 0.4s var(--ease) var(--d);
+  }
+  [data-run="false"] .stat-line::before {
+    transform: scaleX(0);
+    transition-duration: 0s;
+  }
+  [data-run="false"] .stat-line::after {
+    scale: 0;
+    transition-duration: 0s;
   }
 
   .chat-window {
