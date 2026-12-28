@@ -179,6 +179,11 @@ const PublicationForm: React.FC<{ item: LibraryFile | null; section: SectionKey;
     }
   };
 
+  const [board, setBoard] = useState<string[]>([]);
+  useEffect(() => {
+    adminFetch("/api/admin/board").then((d) => setBoard(d.members.map((m: { name: string }) => m.name))).catch(() => {});
+  }, []);
+
   const field = `${inputBase} ${t.input}`;
   const digits = (details.ISBN || "").replace(/\D/g, "");
   const isbnNote = fields.includes("ISBN") && digits
@@ -198,6 +203,7 @@ const PublicationForm: React.FC<{ item: LibraryFile | null; section: SectionKey;
       }
     >
       <div className="space-y-4">
+        <datalist id="board-names">{board.map((n) => <option key={n} value={n} />)}</datalist>
         {!item && (
           <>
             <label
@@ -229,7 +235,8 @@ const PublicationForm: React.FC<{ item: LibraryFile | null; section: SectionKey;
           {fields.map((k) => (
             <label key={k} className="block">
               <span className="block text-sm font-semibold mb-1">{k === "Price" ? "Price (₹)" : k}</span>
-              <input className={field} value={details[k] || ""} onChange={(e) => setDetails({ ...details, [k]: e.target.value })} />
+              <input className={field} list={k === "Editor" || k === "Reviewer" ? "board-names" : undefined} value={details[k] || ""} onChange={(e) => setDetails({ ...details, [k]: e.target.value })} />
+              {k === "Reviewer" && section === "journals" && <span className={`block mt-1 text-sm ${t.muted}`}>Shown on the website. Leave empty to keep a blind review anonymous.</span>}
               {k === "ISBN" && isbnNote && <span className={`block mt-1 text-sm ${t.dark ? "text-amber-300" : "text-amber-800"}`}>{isbnNote}</span>}
             </label>
           ))}

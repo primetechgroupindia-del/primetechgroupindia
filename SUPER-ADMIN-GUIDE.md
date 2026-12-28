@@ -13,7 +13,8 @@ Open **http://localhost:3000/admin** (or `https://your-domain/admin`).
 | **Home** | See who is waiting for an answer, coming appointments, and mistakes found on the website (missing or wrong ISBN, duplicates). |
 | **Inbox** | Read and answer inquiries, appointments, manuscripts and proposals by WhatsApp, email or phone; change status; export for Excel. |
 | **Publications** | Upload a PDF: pages, ISBN and year are read from it. Edit, hide or delete. |
-| **Website text** | Add / edit / reorder / delete projects, services, journal papers, editorial board, contacts, statistics. |
+| **Editorial Board** | Add editors and reviewers of the journal and the books, with photo and profile. Reviewer applications in the Inbox can be added with one press. |
+| **Website text** | Add / edit / reorder / delete projects, services, journal papers, contacts, statistics. |
 | **Settings** | Announcement banner, pages on/off, Live Editor changes, backups. |
 | **Edit the website** (button on Home) | Click any text, image or button on the real website to change it. |
 
@@ -23,6 +24,7 @@ Changes are a **draft** until you press **Publish changes**. The original source
 Everything is saved in Supabase (run `supabase-setup.sql` once; it is safe to run again):
 - `cms_content`: website edits and backups
 - `submissions`: inquiries, appointments, manuscripts, book proposals, reviewer applications, newsletter
+- `board_members` and the public `profiles` bucket: editorial board and photos
 - `manuscripts` storage bucket (private): files sent by authors
 
 Needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. The website does not send e-mail

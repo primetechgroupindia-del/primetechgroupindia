@@ -1,4 +1,4 @@
-import { JournalPaper, EditorialBoardMember, JournalTrack } from "../types";
+import { JournalPaper, JournalTrack } from "../types";
 
 export const JOURNAL_METADATA = {
   name: "Prime Journal of Science, Engineering & Innovation",
@@ -96,9 +96,6 @@ export const JOURNAL_TRACKS: { id: JournalTrack; label: string; icon: string; de
     description: "Smart microgrid optimization, MPPT solar inverters, BMS thermal runaways in EV batteries, and high-voltage substation telemetry."
   }
 ];
-
-// No fake members - authentic invitation and forming board for Volume 1, Issue 1
-export const EDITORIAL_BOARD_MEMBERS: EditorialBoardMember[] = [];
 
 // No fake papers - 1st issue is in progress and actively inviting submissions!
 export const PUBLISHED_JOURNAL_PAPERS: JournalPaper[] = [];

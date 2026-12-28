@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { ArrowLeft, Download, FileText, Mail, MessageCircle, Phone, RefreshCw, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, FileText, Mail, MessageCircle, Phone, RefreshCw, Search, Trash2, UserPlus } from "lucide-react";
 import { adminFetch } from "../cms/api";
 import { Submission, isWaiting, useAdminData } from "./useAdminData";
 import { Badge, Btn, Card, PageTitle, inputBase, useConfirm, useT } from "./ui";
@@ -60,7 +60,7 @@ const exportCsv = (rows: Submission[]) => {
   URL.revokeObjectURL(a.href);
 };
 
-export const Inbox: React.FC<{ openId?: string }> = ({ openId }) => {
+export const Inbox: React.FC<{ openId?: string; onAddToBoard: (id: string) => void }> = ({ openId, onAddToBoard }) => {
   const t = useT();
   const { inbox, error, refresh } = useAdminData();
   const [type, setType] = useState("Waiting");
@@ -139,7 +139,7 @@ export const Inbox: React.FC<{ openId?: string }> = ({ openId }) => {
           </div>
         </Card>
         {current ? (
-          <Detail key={current.id} item={current} onBack={() => setSelected("")} />
+          <Detail key={current.id} item={current} onBack={() => setSelected("")} onAddToBoard={onAddToBoard} />
         ) : (
           <Card className="hidden lg:block"><p className={`py-16 text-center text-sm ${t.muted}`}>Choose a message to read and answer it.</p></Card>
         )}
@@ -148,7 +148,7 @@ export const Inbox: React.FC<{ openId?: string }> = ({ openId }) => {
   );
 };
 
-const Detail: React.FC<{ item: Submission; onBack: () => void }> = ({ item, onBack }) => {
+const Detail: React.FC<{ item: Submission; onBack: () => void; onAddToBoard: (id: string) => void }> = ({ item, onBack, onAddToBoard }) => {
   const t = useT();
   const confirm = useConfirm();
   const { setStatus, removeSubmission } = useAdminData();
@@ -210,6 +210,8 @@ const Detail: React.FC<{ item: Submission; onBack: () => void }> = ({ item, onBa
       </dl>
       {item.message && <p className={`rounded-lg p-4 text-sm whitespace-pre-wrap break-words ${t.cardSoft}`}>{item.message}</p>}
       {item.fileName && <Btn onClick={openFile} disabled={busy}><FileText className="w-4 h-4" /> Open {item.fileName}</Btn>}
+
+      {item.type === "Reviewer Application" && <Btn variant="primary" onClick={() => onAddToBoard(item.id)}><UserPlus className="w-4 h-4" /> Add to editorial board</Btn>}
 
       {stepsFor(item).length > 0 && (
         <div>

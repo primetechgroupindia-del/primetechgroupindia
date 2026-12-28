@@ -34,6 +34,7 @@ import {
   PublishedBook,
 } from "../data/publicationData";
 import { BookCoverVisual } from "./BookCoverVisual";
+import { EditorialBoard } from "./EditorialBoard";
 import { BookCatalogue, BookDetailFrame } from "./BookCatalogue";
 import { buildCatalogue } from "../lib/catalogue";
 import { pushSearch, useSearch } from "../lib/router";
@@ -401,6 +402,8 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
             <BookCatalogue books={books} onOpen={openBook} onPublish={onOpenSubmitModal} />
           )}
         </div>
+
+        {!selected && <EditorialBoard area="books" title="Book editors and reviewers" />}
 
         {/* ========================================================================= */}
         {/* COMPREHENSIVE PUBLICATION SERVICES SUITE                                  */}

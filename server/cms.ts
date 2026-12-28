@@ -15,6 +15,7 @@ import fs from "fs";
 import path from "path";
 import { createPool } from "../src/db/index.ts";
 import { registerLibraryRoutes } from "./library.ts";
+import { registerBoardRoutes } from "./board.ts";
 import { registerSubmissionRoutes } from "./submissions.ts";
 import { hasSupabase, supabase } from "./supabase.ts";
 
@@ -308,6 +309,7 @@ export function registerCmsRoutes(app: Express) {
 
   registerLibraryRoutes(app, requireAdmin);
   registerSubmissionRoutes(app, requireAdmin);
+  registerBoardRoutes(app, requireAdmin);
 
   /* Public content for the website */
   app.get("/api/cms/content", async (_req, res) => {

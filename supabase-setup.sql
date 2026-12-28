@@ -63,3 +63,31 @@ values ('manuscripts', 'manuscripts', false, 26214400, array[
   'application/pdf', 'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document'])
 on conflict (id) do nothing;
+
+-- Editorial board: editors and reviewers of the books and the journal (safe to run again)
+create table if not exists public.board_members (
+  id bigint generated always as identity primary key,
+  name text not null,
+  role text not null,
+  area text not null default 'journal' check (area in ('journal', 'books', 'both')),
+  designation text not null default '',
+  institution text not null default '',
+  country text not null default '',
+  expertise text not null default '',
+  bio text not null default '',
+  orcid text not null default '',
+  profile_url text not null default '',
+  email text not null default '',
+  photo_path text,
+  sort_order integer not null default 0,
+  published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+alter table public.board_members enable row level security;
+revoke all on public.board_members from anon, authenticated;
+grant select, insert, update, delete on public.board_members to service_role;
+
+-- Public bucket: profile photos are shown on the website
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('profiles', 'profiles', true, 2097152, array['image/jpeg', 'image/webp', 'image/png'])
+on conflict (id) do nothing;

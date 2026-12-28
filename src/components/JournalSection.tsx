@@ -29,14 +29,14 @@ import {
 import {
   JOURNAL_METADATA,
   JOURNAL_TRACKS,
-  EDITORIAL_BOARD_MEMBERS,
   PUBLISHED_JOURNAL_PAPERS,
   PEER_REVIEW_STAGES,
   AUTHOR_GUIDELINES_CHECKLIST,
 } from "../data/journalData";
-import { JournalPaper, JournalTrack, EditorialBoardMember } from "../types";
+import { JournalPaper, JournalTrack } from "../types";
 import { sendSubmission } from "../lib/submit";
 import { FormError } from "./FormError";
+import { EditorialBoard } from "./EditorialBoard";
 import { JournalPaperModal } from "./JournalPaperModal";
 import { ManuscriptSubmitModal } from "./ManuscriptSubmitModal";
 
@@ -121,12 +121,6 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
       setReviewerSending(false);
     }
   };
-
-  // Group Editorial Board
-  const editorInChief = EDITORIAL_BOARD_MEMBERS.find((m) => m.role === "Editor-in-Chief");
-  const associateEditors = EDITORIAL_BOARD_MEMBERS.filter((m) => m.role === "Associate Editor");
-  const sectionEditors = EDITORIAL_BOARD_MEMBERS.filter((m) => m.role === "Section Editor");
-  const advisoryBoard = EDITORIAL_BOARD_MEMBERS.filter((m) => m.role === "Advisory Board" || m.role === "Reviewer Board");
 
   return (
     <section
@@ -427,6 +421,7 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
         {/* TAB 2: EDITORIAL SECRETARIAT & BOARD FORMATION */}
         {activeTab === "editorial" && (
           <div className="space-y-8">
+            <EditorialBoard area="journal" title="Editorial board" />
             {/* Editorial Secretariat Official Office */}
             <div
               className={`p-6 sm:p-8 rounded-3xl border space-y-4 ${
@@ -551,30 +546,6 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
               </div>
             </div>
 
-            {/* If any verified members are present */}
-            {EDITORIAL_BOARD_MEMBERS.length > 0 && (
-              <div className="space-y-4">
-                <h4 className="text-lg font-black text-[#0B1E3B] dark:text-white">
-                  Appointed Editorial Board Members
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {EDITORIAL_BOARD_MEMBERS.map((member) => (
-                    <div
-                      key={member.id}
-                      className={`p-5 rounded-2xl border space-y-2 ${
-                        darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
-                      }`}
-                    >
-                      <span className="text-xs font-black uppercase text-blue-600 dark:text-amber-400">
-                        {member.role}
-                      </span>
-                      <h5 className="font-black text-sm text-[#0B1E3B] dark:text-white">{member.name}</h5>
-                      <p className="text-xs text-slate-500">{member.designation} • {member.institution}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         )}
 

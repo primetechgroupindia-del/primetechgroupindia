@@ -122,16 +122,3 @@ export interface JournalPaper {
   correspondingAuthorEmail?: string;
 }
 
-export interface EditorialBoardMember {
-  id: string;
-  name: string;
-  role: "Editor-in-Chief" | "Associate Editor" | "Section Editor" | "Advisory Board" | "Reviewer Board";
-  designation: string;
-  institution: string;
-  department: string;
-  country: string;
-  specialization: string[];
-  avatarUrl?: string;
-  orcid?: string;
-  email?: string;
-}

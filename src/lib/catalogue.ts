@@ -79,7 +79,7 @@ export function buildCatalogue(uploads: any[]): CatalogueBook[] {
 
 /** Every word must match somewhere, so "ai gite" finds the AI book by Dr. Gite. */
 export const matchesBook = (b: CatalogueBook, query: string) => {
-  const hay = `${b.title} ${b.author} ${b.type} ${b.isbn} ${b.isbn.replace(/\D/g, "")} ${b.year} ${b.language}`.toLowerCase();
+  const hay = `${b.title} ${b.author} ${clean(b.upload?.details?.Editor)} ${clean(b.upload?.details?.Reviewer)} ${b.type} ${b.isbn} ${b.isbn.replace(/\D/g, "")} ${b.year} ${b.language}`.toLowerCase();
   return query.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
 };
 

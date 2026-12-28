@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { BookOpen, ExternalLink, X } from "lucide-react";
+import { Credits } from "./EditorialBoard";
 import { languageName, tidyTitle } from "../lib/catalogue";
 import { SECTIONS, SectionKey } from "../cms/publications";
 
@@ -91,7 +92,7 @@ export const UploadCard: React.FC<{ item: any; label: string; darkMode: boolean 
   const [open, setOpen] = useState(false);
   const { id, title, details = {} as Record<string, string>, size_bytes } = item;
   const url = `/api/publications/${id}/pdf`;
-  const { Type, Description, ...rest } = details;
+  const { Type, Description, Editor, Reviewer, ...rest } = details;
   const card = darkMode ? "bg-slate-900 border-slate-800 text-slate-100" : "bg-white border-slate-200 text-slate-900";
   const tile = darkMode ? "bg-slate-800/60 border-slate-700" : "bg-slate-50 border-slate-200";
 
@@ -109,6 +110,7 @@ export const UploadCard: React.FC<{ item: any; label: string; darkMode: boolean 
           <div className="lg:col-span-7 min-w-0 break-words space-y-6">
             <h3 className="text-2xl sm:text-3xl font-black">{tidyTitle(title)}</h3>
             {Description ? <p className="text-sm leading-relaxed opacity-80 max-w-prose whitespace-pre-line">{String(Description)}</p> : null}
+            <Credits editor={Editor} reviewer={Reviewer} />
             <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {Object.entries(rest).filter(([, v]) => v).map(([k, v]) => (
                 <div key={k} className={`rounded-xl border p-3 ${tile}`}>

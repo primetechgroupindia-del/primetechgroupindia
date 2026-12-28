@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { BookOpen, ExternalLink, Inbox as InboxIcon, LayoutDashboard, Layers, LogOut, Menu, Moon, Save, Settings2, Sun, Undo, X } from "lucide-react";
+import { BookOpen, ExternalLink, Inbox as InboxIcon, LayoutDashboard, Layers, LogOut, Menu, Moon, Save, Settings2, Sun, Undo, Users, X } from "lucide-react";
 import { useCMS } from "../cms/CMSProvider";
 import { Btn, ConfirmProvider, ThemeProvider, Toast, makeTokens } from "./ui";
 import Login from "./Login";
 import Dashboard from "./Dashboard";
 import Collections from "./Collections";
 import Inbox from "./Inbox";
+import Board from "./Board";
 import Library from "./Library";
 import { SettingsView } from "./Settings";
 import { AdminDataProvider, isWaiting, useAdminData } from "./useAdminData";
@@ -14,6 +15,7 @@ const NAV = [
   { id: "dashboard", label: "Home", icon: LayoutDashboard },
   { id: "inbox", label: "Inbox", icon: InboxIcon },
   { id: "publications", label: "Publications", icon: BookOpen },
+  { id: "board", label: "Editorial Board", icon: Users },
   { id: "content", label: "Website text", icon: Layers },
   { id: "settings", label: "Settings", icon: Settings2 },
 ];
@@ -149,7 +151,8 @@ const AdminApp: React.FC = () => {
 
             <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl">
               {view === "dashboard" && <Dashboard go={go} />}
-              {view === "inbox" && <Inbox key={arg.n} openId={arg.value} />}
+              {view === "inbox" && <Inbox key={arg.n} openId={arg.value} onAddToBoard={(id) => go("board", id)} />}
+              {view === "board" && <Board key={arg.n} applicationId={arg.value} />}
               {view === "publications" && <Library key={arg.n} openPath={arg.value} />}
               {view === "content" && <Collections initialKey={collectionKey} onKey={setCollectionKey} />}
               {view === "settings" && <SettingsView key={arg.n} tab={arg.value} />}
