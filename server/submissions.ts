@@ -172,6 +172,21 @@ export function registerSubmissionRoutes(app: Express, requireAdmin: RequestHand
     res.json({ success: true, id, status });
   }, "The status could not be saved. Please try again."));
 
+  app.post("/api/admin/inquiries/delete", requireAdmin, handle(async (req, res) => {
+    const id = str(req.body?.id, 40);
+    if (!id) return res.status(400).json({ error: "Choose a message first." });
+    if (canUseMemory()) {
+      const i = devRows.findIndex((r) => r.ticket_id === id);
+      if (i >= 0) devRows.splice(i, 1);
+    } else {
+      const filter = `/rest/v1/submissions?ticket_id=eq.${encodeURIComponent(id)}`;
+      const [row] = await supabase(`${filter}&select=file_path`);
+      if (row?.file_path) await supabase(`/storage/v1/object/${BUCKET}/${row.file_path}`, { method: "DELETE", body: "{}" });
+      await supabase(filter, { method: "DELETE" });
+    }
+    res.json({ success: true });
+  }, "The message could not be deleted. Please try again."));
+
   app.post("/api/admin/inquiries/file", requireAdmin, handle(async (req, res) => {
     const id = str(req.body?.id, 40);
     const [row] = await supabase(`/rest/v1/submissions?select=file_path&ticket_id=eq.${encodeURIComponent(id)}`);

@@ -1,14 +1,25 @@
 import React, { useEffect, useState } from "react";
 import { BookOpen, ExternalLink, X } from "lucide-react";
+import { languageName, tidyTitle } from "../lib/catalogue";
 import { SECTIONS, SectionKey } from "../cms/publications";
 
 // PDF.js comes from cdnjs, so no extra npm package is needed.
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38";
 
 /** Draws page 1 of a PDF as an image. Only the parts of the file that are needed are downloaded. */
-export async function drawPdfCover(url: string, width: number, isCancelled: () => boolean = () => false): Promise<string> {
+const covers = new Map<string, Promise<string>>();
+export function drawPdfCover(url: string, width: number): Promise<string> {
+  const key = `${url}|${width}`;
+  if (!covers.has(key)) {
+    const job = render(url, width);
+    job.catch(() => covers.delete(key)); // try again next time
+    covers.set(key, job);
+  }
+  return covers.get(key)!;
+}
+
+async function render(url: string, width: number): Promise<string> {
   const lib: any = await import(/* @vite-ignore */ `${PDFJS}/pdf.min.mjs`);
-  if (isCancelled()) return "";
   lib.GlobalWorkerOptions.workerSrc = `${PDFJS}/pdf.worker.min.mjs`;
   const task = lib.getDocument({ url, disableAutoFetch: true, disableStream: true });
   try {
@@ -33,7 +44,7 @@ const PdfCover: React.FC<{ url: string; title: string }> = ({ url, title }) => {
     let cancelled = false;
     setSrc("");
     setFailed(false);
-    drawPdfCover(url, 700, () => cancelled)
+    drawPdfCover(url, 700)
       .then((img) => !cancelled && setSrc(img))
       .catch((e) => {
         if (cancelled) return;
@@ -88,7 +99,6 @@ export const UploadCard: React.FC<{ item: any; label: string; darkMode: boolean 
       <article className={`rounded-3xl border shadow-xl overflow-hidden ${card}`}>
         <div className="bg-[#0B1E3B] text-white px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold">
           <span className="bg-amber-400 text-slate-950 font-black px-3 py-1 rounded-full">{Type || label}</span>
-          <span className="text-slate-300">Official Prime Tech Group Imprint</span>
         </div>
 
         <div className="p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -97,13 +107,13 @@ export const UploadCard: React.FC<{ item: any; label: string; darkMode: boolean 
           </div>
 
           <div className="lg:col-span-7 min-w-0 break-words space-y-6">
-            <h3 className="text-2xl sm:text-3xl font-black">{title}</h3>
+            <h3 className="text-2xl sm:text-3xl font-black">{tidyTitle(title)}</h3>
             {Description ? <p className="text-sm leading-relaxed opacity-80 max-w-prose whitespace-pre-line">{String(Description)}</p> : null}
             <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {Object.entries(rest).filter(([, v]) => v).map(([k, v]) => (
                 <div key={k} className={`rounded-xl border p-3 ${tile}`}>
                   <dt className="text-xs opacity-70">{k}</dt>
-                  <dd className="text-sm font-bold">{String(v)}</dd>
+                  <dd className="text-sm font-bold">{k === "Price" ? `₹${String(v).replace(/[₹\s]/g, "")}` : k === "Language" ? languageName(String(v)) : String(v)}</dd>
                 </div>
               ))}
             </dl>

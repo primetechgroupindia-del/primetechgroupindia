@@ -10,14 +10,12 @@ Open **http://localhost:3000/admin** (or `https://your-domain/admin`).
 ## What the Super Admin can do (no code)
 | Area | What you can do |
 |---|---|
-| **Live Editor** (Dashboard → Open Live Editor) | Click any text / image / card / button on the real website → Edit text, change colors & size, replace image, change link, or Delete (hide). |
-| **Website Content** | Add / edit / duplicate / reorder / delete books, journal papers, editorial board, projects, services, patents, contacts, statistics, etc. |
-| **Visual Edits** | See every change made with the Live Editor; edit or restore the original. |
-| **Pages & Titles** | Turn a page on/off, change browser-tab titles. |
-| **Announcement** | Show a banner message on all pages. |
-| **Inquiries** | See contact / appointment requests and change their status. |
-| **Custom CSS** | Advanced global styling. |
-| **Backups** | Restore any of the last 30 published versions, export/import all edits. |
+| **Home** | See who is waiting for an answer, coming appointments, and mistakes found on the website (missing or wrong ISBN, duplicates). |
+| **Inbox** | Read and answer inquiries, appointments, manuscripts and proposals by WhatsApp, email or phone; change status; export for Excel. |
+| **Publications** | Upload a PDF: pages, ISBN and year are read from it. Edit, hide or delete. |
+| **Website text** | Add / edit / reorder / delete projects, services, journal papers, editorial board, contacts, statistics. |
+| **Settings** | Announcement banner, pages on/off, Live Editor changes, backups. |
+| **Edit the website** (button on Home) | Click any text, image or button on the real website to change it. |
 
 Changes are a **draft** until you press **Publish changes**. The original source files are never modified.
 

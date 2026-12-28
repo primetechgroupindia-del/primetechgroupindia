@@ -1,193 +1,167 @@
-import React, { useState } from "react";
-import { Calculator, Clock, Coins, CheckCircle, Send, X, ShieldCheck } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowRight, BookOpen, Check, Cpu, FileText, GraduationCap, ShieldCheck, X } from "lucide-react";
+import { ESTIMATES, EstimateKey, addWorkdays, parseDay, showDay, toDay, workdaysBetween } from "../lib/estimate";
 
-interface EstimatorWidgetProps {
+interface EstimatorProps {
   isOpen: boolean;
   onClose: () => void;
-  onRequestQuote: (summary: string) => void;
-  darkMode: boolean;
+  /** Service for the contact form, and the finished message */
+  onRequestQuote: (service: string, message: string) => void;
+  initial?: EstimateKey;
 }
 
-export const EstimatorWidget: React.FC<EstimatorWidgetProps> = ({
-  isOpen,
-  onClose,
-  onRequestQuote,
-  darkMode,
-}) => {
-  const [serviceType, setServiceType] = useState<"IoT" | "Publication" | "Patent" | "Research" | "Thesis">("IoT");
-  const [complexity, setComplexity] = useState<"Basic" | "Intermediate" | "Advanced">("Intermediate");
-  const [urgency, setUrgency] = useState<"Standard" | "Express" | "Urgent">("Standard");
+const ICONS = { iot: Cpu, book: BookOpen, patent: ShieldCheck, paper: FileText, thesis: GraduationCap };
+
+export const EstimatorWidget: React.FC<EstimatorProps> = (props) => (props.isOpen ? <Estimator {...props} /> : null);
+
+const Estimator: React.FC<EstimatorProps> = ({ onClose, onRequestQuote, initial = "iot" }) => {
+  const [kind, setKind] = useState<EstimateKey>(initial);
+  const [scope, setScope] = useState(1);
   const [addOns, setAddOns] = useState<string[]>([]);
+  const [needBy, setNeedBy] = useState("");
+  const dialog = useRef<HTMLDivElement>(null);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    dialog.current?.focus();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      before?.focus?.();
+    };
+  }, []);
 
-  // Calculation Logic for Timeline & Deliverables
-  let timeline = "10-14 Days";
+  const plan = ESTIMATES[kind];
+  const chosen: { label: string; days: number | null; note?: string } = plan.scopes[scope];
+  const today = new Date();
+  const ready = chosen.days === null ? null : addWorkdays(today, chosen.days);
+  const need = needBy ? parseDay(needBy) : null;
+  const available = need ? workdaysBetween(today, need) : null;
+  const spare = available !== null && chosen.days !== null ? available - chosen.days : null;
+  const days = (n: number) => `${n} working ${n === 1 ? "day" : "days"}`;
 
-  if (serviceType === "IoT") {
-    timeline = complexity === "Basic" ? "7 Business Days" : complexity === "Intermediate" ? "14 Business Days" : "25 Business Days";
-  } else if (serviceType === "Publication") {
-    timeline = complexity === "Basic" ? "3-5 Days (ISBN & Proofing)" : complexity === "Intermediate" ? "10 Days (Typesetting & Print Batch)" : "20 Days (Global Print & Distribution)";
-  } else if (serviceType === "Patent") {
-    timeline = complexity === "Basic" ? "3-5 Days (Search Report)" : complexity === "Intermediate" ? "7 Days (Specification Drafting)" : "Full Filing + IPO FER Defense";
-  } else if (serviceType === "Research") {
-    timeline = complexity === "Basic" ? "3 Days (Literature Review)" : complexity === "Intermediate" ? "7 Days (IEEE Paper Draft)" : "Full Scopus Journal Submission";
-  } else if (serviceType === "Thesis") {
-    timeline = complexity === "Basic" ? "24 Hours (Plagiarism Scan)" : complexity === "Intermediate" ? "5 Days (IEEE Formatting)" : "15 Days (Complete Thesis)";
-  }
-
-  const toggleAddOn = (item: string) => {
-    if (addOns.includes(item)) {
-      setAddOns(addOns.filter((i) => i !== item));
-    } else {
-      setAddOns([...addOns, item]);
-    }
+  const send = () => {
+    onRequestQuote(
+      plan.service,
+      [
+        `I need: ${plan.label}, ${chosen.label}.`,
+        addOns.length ? `Also: ${addOns.join(", ")}.` : "",
+        chosen.days !== null ? `Website estimate: ${days(chosen.days)}.` : "",
+        need ? `I need it by ${showDay(need)}.` : "",
+      ]
+        .filter(Boolean)
+        .join("\n")
+    );
+    onClose();
   };
 
-  const getAddOnOptions = () => {
-    if (serviceType === "IoT") return ["Custom PCB Enclosure 3D Print", "Mobile App Dashboard (Android/iOS)", "Firebase Cloud Database Sync"];
-    if (serviceType === "Publication") return ["Official 13-Digit ISBN Allotment", "LaTeX Equation & Circuit Typesetting", "Amazon KDP & Google Books Global Listing", "Physical Author Copy Delivery (10-50 copies)"];
-    if (serviceType === "Patent") return ["Expedited FER Hearing Representation", "DPIIT Startup Waiver Registration", "Global PCT International Search"];
-    if (serviceType === "Research") return ["Scopus/IEEE Journal Targeting", "LaTeX Master Formatting", "Turnitin Similarity Clearance"];
-    return ["Turnitin Official Similarity Certificate", "High-Res Vector Schematic Redraw", "LaTeX Source Files & Presentation Slides"];
-  };
-
-  const summaryText = `Project Inquiry: ${serviceType === "Publication" ? "PrimeTech Book Publication & ISBN" : serviceType} (${complexity} Complexity, ${urgency} Delivery). Expected Timeline: ${timeline}. Deliverables/Add-ons: ${addOns.join(", ") || "Standard Package"}`;
+  const option = (active: boolean) =>
+    `rounded-lg border text-left transition-colors ${
+      active
+        ? "border-[#0B1E3B] bg-[#0B1E3B] text-white dark:border-amber-400 dark:bg-amber-400 dark:text-slate-950"
+        : "border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-[#0B1E3B] dark:hover:border-slate-400"
+    }`;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[60] bg-[#071326]/75 flex items-end sm:items-center justify-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
-        className={`max-w-2xl w-full rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative border overflow-y-auto max-h-[90vh] ${
-          darkMode ? "bg-slate-900 border-slate-800 text-white" : "bg-white border-slate-200 text-slate-900"
-        }`}
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="estimator-title"
+        tabIndex={-1}
+        className="chat-window outline-none w-full max-w-4xl max-h-[94dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white grid md:grid-cols-[1fr_20rem]"
       >
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-full"
-        >
-          <X className="w-6 h-6" />
-        </button>
-
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-            <Calculator className="w-6 h-6" />
+        <div className="p-5 sm:p-8 space-y-7">
+          <div className="flex items-start justify-between gap-4">
+            <h2 id="estimator-title" className="text-2xl font-bold text-[#0B1E3B] dark:text-white">When could it be ready?</h2>
+            <button type="button" onClick={onClose} aria-label="Close" className="md:hidden p-2 -m-2">
+              <X className="w-6 h-6" />
+            </button>
           </div>
+
+          <fieldset>
+            <legend className="font-semibold mb-2.5">What do you need?</legend>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {(Object.keys(ESTIMATES) as EstimateKey[]).map((k) => {
+                const Icon = ICONS[k];
+                return (
+                  <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setScope(1); setAddOns([]); }} className={`${option(kind === k)} flex items-center gap-2.5 px-3.5 py-3 text-sm font-semibold`}>
+                    <Icon className="w-5 h-5 shrink-0" /> {ESTIMATES[k].label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="font-semibold mb-2.5">How much of it?</legend>
+            <div className="grid sm:grid-cols-3 gap-2">
+              {plan.scopes.map((s, i) => (
+                <button key={s.label} type="button" aria-pressed={scope === i} onClick={() => setScope(i)} className={`${option(scope === i)} px-3.5 py-3`}>
+                  <span className="block text-sm font-semibold">{s.label}</span>
+                  <span className="block text-sm opacity-80">{s.days === null ? "Planned with you" : days(s.days)}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="font-semibold mb-2.5">Anything extra?</legend>
+            <div className="flex flex-wrap gap-2">
+              {plan.addOns.map((a) => {
+                const on = addOns.includes(a);
+                return (
+                  <button key={a} type="button" aria-pressed={on} onClick={() => setAddOns(on ? addOns.filter((x) => x !== a) : [...addOns, a])} className={`${option(on)} inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium`}>
+                    {on && <Check className="w-4 h-4" />} {a}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
           <div>
-            <h3 className="text-xl font-extrabold">Requirement & Timeline Estimator</h3>
-            <p className="text-xs text-slate-400">Estimate delivery timelines & scope of work for Prime Tech Group services.</p>
+            <label htmlFor="need-by" className="block font-semibold mb-2.5">When do you need it? <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span></label>
+            <input id="need-by" type="date" min={toDay(today)} value={needBy} onChange={(e) => setNeedBy(e.target.value)} className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-base" />
           </div>
         </div>
 
-        {/* Service Selector */}
-        <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-400 uppercase">Select Service Domain:</label>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-bold">
-            {(["IoT", "Publication", "Patent", "Research", "Thesis"] as const).map((s) => (
-              <button
-                key={s}
-                onClick={() => {
-                  setServiceType(s);
-                  setAddOns([]);
-                }}
-                className={`py-2.5 rounded-xl border transition text-center ${
-                  serviceType === s
-                    ? "bg-amber-500 text-slate-950 font-black border-amber-500"
-                    : "bg-slate-800/50 border-slate-700 text-slate-300"
-                }`}
-              >
-                {s === "IoT" ? "IoT Systems" : s === "Publication" ? "Book & ISBN" : s === "Patent" ? "Patent Filing" : s === "Research" ? "Research Paper" : "Thesis Guidance"}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Complexity Selector */}
-        <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-400 uppercase">Scope & Complexity:</label>
-          <div className="grid grid-cols-3 gap-2 text-xs font-semibold">
-            {(["Basic", "Intermediate", "Advanced"] as const).map((c) => (
-              <button
-                key={c}
-                onClick={() => setComplexity(c)}
-                className={`py-2 rounded-xl border transition ${
-                  complexity === c
-                    ? "bg-blue-600 text-white font-bold border-blue-500"
-                    : "bg-slate-800/50 border-slate-700 text-slate-300"
-                }`}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Urgency Selector */}
-        <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-400 uppercase">Delivery Speed:</label>
-          <div className="grid grid-cols-3 gap-2 text-xs font-semibold">
-            {(["Standard", "Express", "Urgent"] as const).map((u) => (
-              <button
-                key={u}
-                onClick={() => setUrgency(u)}
-                className={`py-2 rounded-xl border transition ${
-                  urgency === u
-                    ? "bg-emerald-600 text-white font-bold border-emerald-500"
-                    : "bg-slate-800/50 border-slate-700 text-slate-300"
-                }`}
-              >
-                {u}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Add-ons */}
-        <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-400 uppercase">Optional Deliverables / Add-ons:</label>
-          <div className="space-y-1.5">
-            {getAddOnOptions().map((opt, i) => (
-              <label
-                key={i}
-                className="flex items-center space-x-2 text-xs cursor-pointer p-2 rounded-lg bg-slate-800/40 hover:bg-slate-800 border border-slate-700/60 text-slate-200"
-              >
-                <input
-                  type="checkbox"
-                  checked={addOns.includes(opt)}
-                  onChange={() => toggleAddOn(opt)}
-                  className="rounded text-amber-500 focus:ring-0"
-                />
-                <span>{opt}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {/* Calculated Result Box */}
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 border border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <span className="text-xs font-extrabold uppercase text-amber-400 block">
-              Estimated Delivery Time
-            </span>
-            <span className="text-xl sm:text-2xl font-black text-white flex items-center space-x-2 mt-0.5">
-              <Clock className="w-5 h-5 text-amber-400" />
-              <span>{timeline}</span>
-            </span>
-            <p className="text-xs text-slate-400 mt-1 flex items-center space-x-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Includes quality assurance & technical support</span>
-            </p>
-          </div>
-
-          <button
-            onClick={() => {
-              onClose();
-              onRequestQuote(summaryText);
-            }}
-            className="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-5 py-3 rounded-xl shadow-lg transition flex items-center justify-center space-x-1.5 whitespace-nowrap"
-          >
-            <Send className="w-3.5 h-3.5" />
-            <span>Request Official Proposal</span>
+        <div className="bg-[#0B1E3B] text-white p-5 sm:p-8 flex flex-col">
+          <button type="button" onClick={onClose} aria-label="Close" className="hidden md:block self-end p-2 -m-2 text-slate-300 hover:text-white">
+            <X className="w-6 h-6" />
           </button>
+          <div aria-live="polite" className="md:mt-6">
+            {ready ? (
+              <div key={`${kind}${scope}`} className="circuit-caption">
+                <p className="text-slate-300">If we start today, ready by</p>
+                <p className="mt-1 text-3xl font-bold leading-tight text-amber-300">{ready.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</p>
+                <p className="mt-2 text-slate-300">{days(chosen.days!)}, without weekends. Holidays and extras can add time.</p>
+              </div>
+            ) : (
+              <p className="text-xl font-bold leading-snug">{chosen.note}</p>
+            )}
+
+            {spare !== null && need && (
+              <div className="mt-6">
+                <div className="relative h-2 rounded-full bg-white/15 overflow-hidden" aria-hidden="true">
+                  <div className={`h-full rounded-full transition-[width] duration-500 ${spare >= 0 ? "bg-emerald-400" : "bg-amber-400"}`} style={{ width: `${Math.min(100, (chosen.days! / Math.max(available!, 1)) * 100)}%` }} />
+                </div>
+                <p className="mt-3 font-semibold">
+                  {spare > 0 ? `Your date fits, with ${days(spare)} to spare.` : spare === 0 ? "Your date just fits. Please send the request today." : `That is ${days(-spare)} shorter than usual. Send the request and we will tell you if it is possible.`}
+                </p>
+              </div>
+            )}
+          </div>
+          <div className="mt-auto pt-8">
+            <button type="button" onClick={send} className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold px-5 py-3.5">
+              Ask for a quote <ArrowRight className="w-4 h-4" />
+            </button>
+            <p className="mt-3 text-sm text-slate-300">Your choices are filled in on the contact form.</p>
+          </div>
         </div>
       </div>
     </div>

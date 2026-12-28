@@ -12,4 +12,5 @@ export interface PageProps {
   /** Opens Prime AI with this question */
   onAsk: (question: string) => void;
   contactPrefillService: string;
+  contactPrefillMessage: string;
 }

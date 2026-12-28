@@ -23,7 +23,6 @@ import { COMPANY_INFO, IOT_SERVICES, CORE_PILLARS } from "../data/companyData";
 import { ENGINEERING_PROJECTS } from "../data/projectsData";
 import { PATENT_SERVICES, PATENT_WORKFLOW_STEPS } from "../data/patentData";
 import { ONLINE_SERVICES, CONSULTANCY_SERVICES } from "../data/onlineServicesData";
-import { GALLERY_ITEMS, BLOG_POSTS, TESTIMONIALS } from "../data/galleryAndBlogData";
 
 export interface CollectionDef {
   key: string;
@@ -34,8 +33,6 @@ export interface CollectionDef {
   ref: any;
   /** blank item used by "Add new" (inferred from existing items when omitted) */
   template?: any;
-  /** shown on the site? (false = data exists but no page renders it yet) */
-  notShown?: boolean;
 }
 
 const D = (
@@ -115,9 +112,6 @@ export const COLLECTIONS: CollectionDef[] = [
   D("online-services", "Online Services", "Services", "Online service catalogue.", ONLINE_SERVICES),
   D("consultancy", "Consultancy Services", "Services", "Consultancy cards on the Online Services page.", CONSULTANCY_SERVICES),
 
-  D("gallery", "Gallery Items", "Extra (not on site yet)", "Gallery component exists but is not placed on a page.", GALLERY_ITEMS, { notShown: true }),
-  D("blog", "Blog Posts", "Extra (not on site yet)", "Blog component exists but is not placed on a page.", BLOG_POSTS, { notShown: true }),
-  D("testimonials", "Testimonials", "Extra (not on site yet)", "Testimonials component exists but is not placed on a page.", TESTIMONIALS, { notShown: true }),
 ];
 
 /** Snapshot of the factory data, taken once at start-up (for "Reset to default"). */

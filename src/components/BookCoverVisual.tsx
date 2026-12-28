@@ -27,11 +27,14 @@ import {
 interface BookCoverVisualProps {
   bookId: string;
   size?: "sm" | "md" | "lg";
+  /** just the front cover, without the front/back switch */
+  coverOnly?: boolean;
 }
 
 export const BookCoverVisual: React.FC<BookCoverVisualProps> = ({
   bookId,
   size = "lg",
+  coverOnly = false,
 }) => {
   const [activeSide, setActiveSide] = useState<"front" | "back">("front");
 
@@ -39,7 +42,7 @@ export const BookCoverVisual: React.FC<BookCoverVisualProps> = ({
     // Book: Indian Agriculture Economics - Asst. Prof. Dipika Mayur Kabadi
     return (
       <div className="space-y-3">
-        {/* Interactive Flip Toggle Controls */}
+        {!coverOnly && (
         <div className="flex items-center justify-between bg-slate-100 dark:bg-slate-800 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold max-w-md mx-auto">
           <button
             type="button"
@@ -66,6 +69,7 @@ export const BookCoverVisual: React.FC<BookCoverVisualProps> = ({
             <span>Back Cover (About & Bio)</span>
           </button>
         </div>
+        )}
 
         {activeSide === "front" ? (
           /* ================= FRONT COVER ================= */

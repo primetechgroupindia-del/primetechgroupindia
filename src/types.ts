@@ -76,40 +76,6 @@ export interface OnlineServiceItem {
   popularTag?: string;
 }
 
-export interface GalleryItem {
-  id: string;
-  title: string;
-  category: "IoT" | "Robotics" | "Civil" | "Mechanical" | "Electrical" | "AI" | "Publication" | "Patent" | "Research";
-  imageUrl: string;
-  description: string;
-  clientLocation?: string;
-  year: string;
-}
-
-export interface BlogPost {
-  id: string;
-  title: string;
-  category: "Technology News" | "Engineering Tutorials" | "IoT Guides" | "Research Updates" | "Patent Awareness" | "Publishing Tips";
-  author: string;
-  date: string;
-  readTime: string;
-  summary: string;
-  content: string;
-  imageUrl: string;
-  tags: string[];
-}
-
-export interface Testimonial {
-  id: string;
-  name: string;
-  role: string;
-  organization: string;
-  type: "Student" | "Researcher" | "Industry" | "Author" | "Startup";
-  avatarUrl: string;
-  quote: string;
-  rating: number;
-}
-
 export interface ChatMessage {
   id: string;
   sender: "user" | "bot";

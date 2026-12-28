@@ -120,7 +120,6 @@ export const Collections: React.FC<{ initialKey?: string; onKey: (k: string) => 
               <div>
                 <h2 className="text-lg font-black flex items-center gap-2 flex-wrap">
                   {def.label} {modified ? <Badge tone="amber">Edited</Badge> : <Badge>Original</Badge>}
-                  {def.notShown && <Badge tone="blue">Not on site yet</Badge>}
                 </h2>
                 <p className={`text-sm mt-1 ${t.muted}`}>{def.description}</p>
               </div>

@@ -4,6 +4,7 @@ import { SITE_ROUTES } from "../routes";
 import { useCMS } from "../cms/CMSProvider";
 import { adminFetch } from "../cms/api";
 import { normalizeContent } from "../cms/types";
+import Edits from "./Edits";
 import { Badge, Btn, Card, PageTitle, inputBase, useConfirm, useT } from "./ui";
 
 /* ---------------- Pages & SEO ---------------- */
@@ -97,162 +98,6 @@ export const AnnouncementView: React.FC = () => {
   );
 };
 
-/* ---------------- Custom CSS ---------------- */
-export const CssView: React.FC = () => {
-  const t = useT();
-  const cms = useCMS();
-  return (
-    <div>
-      <PageTitle title="Custom CSS" subtitle="Advanced: add your own styling rules for the whole website (optional)." />
-      <Card>
-        <textarea
-          rows={16}
-          spellCheck={false}
-          className={`${inputBase} ${t.input} font-mono text-xs`}
-          placeholder={"/* example */\nh1 { letter-spacing: 0.02em; }"}
-          value={cms.content.settings.customCss}
-          onChange={(e) =>
-            cms.update((d) => {
-              d.settings.customCss = e.target.value;
-            })
-          }
-        />
-        <p className={`text-xs mt-2 ${t.muted}`}>Only Super Admins can change this. Remove the text to go back to the original design.</p>
-      </Card>
-    </div>
-  );
-};
-
-/* ---------------- Inquiries ---------------- */
-interface InquiryRecord {
-  id: string;
-  type: string;
-  name: string;
-  email: string;
-  phone: string;
-  service: string;
-  message: string;
-  timestamp: string;
-  status: string;
-  details?: Record<string, string>;
-  fileName?: string | null;
-  appointmentDate?: string;
-  appointmentTime?: string;
-}
-
-export const InquiriesView: React.FC = () => {
-  const t = useT();
-  const [rows, setRows] = useState<InquiryRecord[]>([]);
-  const [statuses, setStatuses] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const load = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const d = await adminFetch("/api/admin/inquiries");
-      setRows(d.records);
-      setStatuses(d.statuses);
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-  useEffect(() => {
-    load();
-  }, []);
-  const setStatus = async (id: string, status: string) => {
-    setError("");
-    try {
-      await adminFetch("/api/admin/inquiries/status", { method: "POST", body: JSON.stringify({ id, status }) });
-      setRows((r) => r.map((x) => (x.id === id ? { ...x, status } : x)));
-    } catch (e: any) {
-      setError(e.message);
-    }
-  };
-  const openFile = async (id: string) => {
-    setError("");
-    const tab = window.open("", "_blank"); // opened first, otherwise browsers block it
-    try {
-      const { url } = await adminFetch("/api/admin/inquiries/file", { method: "POST", body: JSON.stringify({ id }) });
-      if (tab) tab.location.href = url;
-    } catch (e: any) {
-      tab?.close();
-      setError(e.message);
-    }
-  };
-  return (
-    <div>
-      <PageTitle title="Inquiries & Appointments" subtitle="Everything visitors send from the website: inquiries, appointments, manuscripts, book proposals and newsletter sign-ups." right={<Btn onClick={load}>Refresh</Btn>} />
-      {error && <p role="alert" className="mb-4 text-sm font-semibold text-red-600">{error}</p>}
-      <Card className="!p-0 overflow-x-auto">
-        {loading ? (
-          <p className={`p-6 text-sm ${t.muted}`}>Loading…</p>
-        ) : rows.length === 0 ? (
-          <p className={`p-6 text-sm text-center ${t.muted}`}>No inquiries yet.</p>
-        ) : (
-          <table className="w-full text-sm">
-            <thead className={t.muted}>
-              <tr className="text-left text-xs uppercase">
-                <th className="p-3">Ticket</th>
-                <th className="p-3">Contact</th>
-                <th className="p-3">Service</th>
-                <th className="p-3">Message</th>
-                <th className="p-3">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id} className={`border-t align-top ${t.border}`}>
-                  <td className="p-3 font-mono text-xs">
-                    {r.id}
-                    <div className={t.muted}>{new Date(r.timestamp).toLocaleString()}</div>
-                    <Badge tone="blue">{r.type}</Badge>
-                  </td>
-                  <td className="p-3">
-                    <div className="font-bold">{r.name}</div>
-                    <div className={`text-xs ${t.muted}`}>{r.email}</div>
-                    <div className={`text-xs ${t.muted}`}>{r.phone}</div>
-                  </td>
-                  <td className="p-3 text-xs">
-                    {r.service}
-                    {r.appointmentDate && (
-                      <div className={t.muted}>
-                        {r.appointmentDate} {r.appointmentTime}
-                      </div>
-                    )}
-                  </td>
-                  <td className="p-3 text-xs max-w-xs whitespace-pre-wrap break-words">
-                    {r.message}
-                    {Object.entries(r.details || {}).map(([k, v]) => (
-                      <div key={k} className={t.muted}>
-                        <b>{k}:</b> {v}
-                      </div>
-                    ))}
-                    {r.fileName && (
-                      <button type="button" onClick={() => openFile(r.id)} className="mt-1 font-bold underline">
-                        Open {r.fileName}
-                      </button>
-                    )}
-                  </td>
-                  <td className="p-3">
-                    <select className={`${inputBase} ${t.input} !py-1 !text-xs`} value={r.status} onChange={(e) => setStatus(r.id, e.target.value)}>
-                      {statuses.map((x) => (
-                        <option key={x}>{x}</option>
-                      ))}
-                    </select>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </Card>
-    </div>
-  );
-};
-
 /* ---------------- Backups ---------------- */
 export const BackupsView: React.FC = () => {
   const t = useT();
@@ -341,6 +186,31 @@ export const BackupsView: React.FC = () => {
           {msg && <p className="text-sm font-semibold text-blue-600">{msg}</p>}
         </Card>
       </div>
+    </div>
+  );
+};
+
+/* ---------------- One place for the rarely used screens ---------------- */
+const TABS = [
+  { id: "announcement", label: "Announcement", view: AnnouncementView },
+  { id: "pages", label: "Pages", view: PagesView },
+  { id: "edits", label: "Live edits", view: Edits },
+  { id: "backups", label: "Backups", view: BackupsView },
+];
+export const SettingsView: React.FC<{ tab?: string }> = ({ tab }) => {
+  const t = useT();
+  const [current, setCurrent] = useState(TABS.some((x) => x.id === tab) ? tab : TABS[0].id);
+  const View = TABS.find((x) => x.id === current)!.view;
+  return (
+    <div>
+      <div className="flex flex-wrap gap-2 mb-6">
+        {TABS.map((x) => (
+          <button key={x.id} type="button" aria-pressed={current === x.id} onClick={() => setCurrent(x.id)} className={`px-3.5 py-2 rounded-lg text-sm font-semibold ${current === x.id ? "bg-blue-700 text-white" : `${t.card} ${t.hover}`}`}>
+            {x.label}
+          </button>
+        ))}
+      </div>
+      <View />
     </div>
   );
 };

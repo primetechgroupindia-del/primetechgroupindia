@@ -40,18 +40,20 @@ export const GoogleGLogo: React.FC<{ size?: number }> = ({ size = 20 }) => (
 interface ContactSectionProps {
   darkMode: boolean;
   prefillService?: string;
+  prefillMessage?: string;
 }
 
 export const ContactSection: React.FC<ContactSectionProps> = ({
   darkMode,
   prefillService = "",
+  prefillMessage = "",
 }) => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     service: prefillService || "IoT Development & Prototype",
-    message: "",
+    message: prefillMessage,
   });
 
   const [ticketId, setTicketId] = useState("");

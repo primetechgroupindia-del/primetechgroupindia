@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   BookOpen,
   Sparkles,
@@ -34,6 +34,9 @@ import {
   PublishedBook,
 } from "../data/publicationData";
 import { BookCoverVisual } from "./BookCoverVisual";
+import { BookCatalogue, BookDetailFrame } from "./BookCatalogue";
+import { buildCatalogue } from "../lib/catalogue";
+import { pushSearch, useSearch } from "../lib/router";
 import { UploadCard, useUploads } from "./PublicationShelf";
 import { COMPANY_INFO } from "../data/companyData";
 
@@ -48,16 +51,24 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
   onRequestPublicationService,
   onOpenSubmitModal,
 }) => {
-  const [selectedBookId, setSelectedBookId] = useState<string>("book-rgpv-chemistry");
   const [activeSyllabusTab, setActiveSyllabusTab] = useState<number>(0);
   const [expandedChapter, setExpandedChapter] = useState<string | null>("Unit 01");
 
-  // Books uploaded from Super Admin get their own selector box.
-  const uploads = [...useUploads("books"), ...useUploads("other")];
-  const currentUpload = uploads.find((u) => `upload-${u.id}` === selectedBookId);
+  const bookUploads = useUploads("books");
+  const otherUploads = useUploads("other");
+  const books = useMemo(() => buildCatalogue([...bookUploads, ...otherUploads]), [bookUploads, otherUploads]);
 
-  const currentBook: PublishedBook =
-    PUBLISHED_BOOKS.find((b) => b.id === selectedBookId) || PUBLISHED_BOOKS[0];
+  // The open book is part of the address, so it can be shared and Back works
+  const selectedBookId = useSearch().get("book");
+  const selected = books.find((b) => b.id === selectedBookId);
+  const currentBook: PublishedBook = PUBLISHED_BOOKS.find((b) => b.id === selectedBookId) || PUBLISHED_BOOKS[0];
+  const top = useRef<HTMLDivElement>(null);
+  const openBook = (id: string) => {
+    pushSearch({ book: id });
+    setActiveSyllabusTab(0);
+    setExpandedChapter("Unit 01");
+    top.current?.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior });
+  };
 
   const getServiceIcon = (iconName: string) => {
     switch (iconName) {
@@ -85,109 +96,26 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Section Header */}
         <div className="max-w-3xl space-y-3">
-          <div className="inline-flex items-center space-x-2 bg-blue-50 dark:bg-slate-800 border border-blue-200/80 dark:border-slate-700 text-[#0B1E3B] dark:text-slate-300 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
-            <BookOpen className="w-4 h-4 text-blue-600" />
-            <span>Division 01 • PrimeTech Publication</span>
-          </div>
-
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[#0B1E3B] dark:text-white">
-            Academic & Science{" "}
-            <span className="text-blue-700 dark:text-blue-300">
-              Publication Showcase
-            </span>
+            PrimeTech books
           </h1>
 
           <p className="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed font-medium">
-            PrimeTech Publication publishes curriculum-aligned textbooks, solved question books, and laboratory manuals with registered ISBNs, professional typesetting, and peer-reviewed rigor.
+            Textbooks, question banks and technical books. Search the catalogue, read inside, and order a copy.
           </p>
         </div>
 
-        {/* ========================================================================= */}
-        {/* INTERACTIVE DUAL PUBLICATION SELECTOR                                    */}
-        {/* ========================================================================= */}
-        <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center items-stretch gap-3 max-w-4xl mx-auto">
-          {PUBLISHED_BOOKS.map((book) => {
-            const isSelected = book.id === selectedBookId;
-            return (
-              <button
-                key={book.id}
-                onClick={() => {
-                  setSelectedBookId(book.id);
-                  setActiveSyllabusTab(0);
-                  setExpandedChapter("Unit 01");
-                }}
-                className={`w-full sm:w-auto flex-1 px-5 py-3.5 rounded-2xl border text-left transition-all duration-200 flex items-center space-x-3.5 shadow-2xs ${
-                  isSelected
-                    ? "bg-[#0B1E3B] text-white border-[#0B1E3B] ring-2 ring-amber-400/70 shadow-md"
-                    : darkMode
-                    ? "bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-200 hover:border-slate-700"
-                    : "bg-white hover:bg-blue-50/50 border-slate-200 text-slate-800 hover:border-blue-300"
-                }`}
-              >
-                <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0 ${
-                    isSelected
-                      ? "bg-amber-400 text-slate-950"
-                      : "bg-blue-50 text-blue-700"
-                  }`}
-                >
-                  <BookOpen className="w-5 h-5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span
-                    className={`text-xs font-extrabold uppercase tracking-wider block ${
-                      isSelected ? "text-amber-400" : "text-slate-500"
-                    }`}
-                  >
-                    {book.badge}
-                  </span>
-                  <div className="font-extrabold text-sm truncate">
-                    {book.title}
-                  </div>
-                  <span className="text-xs opacity-75 truncate block">
-                    {book.authors[0]?.name}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-          {uploads.map((u) => {
-            const isSelected = currentUpload?.id === u.id;
-            return (
-              <button
-                key={u.id}
-                type="button"
-                onClick={() => setSelectedBookId(`upload-${u.id}`)}
-                className={`w-full sm:w-64 px-5 py-3.5 rounded-2xl border text-left transition-all duration-200 flex items-center space-x-3.5 ${
-                  isSelected
-                    ? "bg-[#0B1E3B] text-white border-[#0B1E3B] ring-2 ring-amber-400/70 shadow-md"
-                    : darkMode
-                    ? "bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-200"
-                    : "bg-white hover:bg-blue-50/50 border-slate-200 text-slate-800"
-                }`}
-              >
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${isSelected ? "bg-amber-400 text-slate-950" : "bg-blue-50 text-blue-700"}`}>
-                  <BookOpen className="w-5 h-5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className={`text-xs font-extrabold uppercase tracking-wider block ${isSelected ? "text-amber-400" : "text-slate-500"}`}>
-                    {u.details?.Type || "Book"}
-                  </span>
-                  <div className="font-extrabold text-sm truncate">{u.title}</div>
-                  <span className="text-xs opacity-75 truncate block">{u.details?.Author}</span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {currentUpload ? (
-          <UploadCard key={currentUpload.id} item={currentUpload} label="Book Publication" darkMode={darkMode} />
-        ) : (
-          <>
-        {/* ========================================================================= */}
-        {/* SELECTED PUBLICATION DETAILED SHOWCASE                                     */}
-        {/* ========================================================================= */}
+        <div ref={top} className="scroll-mt-28">
+          {selected ? (
+            <BookDetailFrame
+              key={selected.id}
+              book={selected}
+              books={books}
+              onOpen={openBook}
+              onBack={() => pushSearch({})}
+              onOrder={() => onRequestPublicationService(`Book order: ${selected.title}`)}
+            >
+              {selected.upload ? <UploadCard item={selected.upload} label="Book Publication" darkMode={darkMode} /> : (
         <div className="rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl overflow-hidden">
           {/* Top Bar: Metadata Tags */}
           <div className="bg-[#0B1E3B] text-white p-4 sm:px-8 flex flex-wrap items-center justify-between gap-4 border-b border-blue-950">
@@ -203,13 +131,6 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
               <span className="bg-[#0F284E] text-slate-200 text-xs font-semibold px-3 py-1 rounded-full border border-blue-900/60 flex items-center space-x-1">
                 <Barcode className="w-3.5 h-3.5 text-blue-300" />
                 <span>ISBN: {currentBook.isbn}</span>
-              </span>
-            </div>
-
-            <div className="flex items-center space-x-3 text-xs font-medium text-slate-300">
-              <span className="flex items-center space-x-1">
-                <ShieldCheck className="w-4 h-4 text-amber-400" />
-                <span>Official Prime Tech Group Imprint</span>
               </span>
             </div>
           </div>
@@ -394,28 +315,6 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                   </div>
                 </div>
 
-                {/* Primary Action Buttons */}
-                <div className="flex flex-wrap gap-3 pt-4">
-                  <button
-                    onClick={() =>
-                      onRequestPublicationService(
-                        `Book Order / Institutional Inquiry: ${currentBook.title} (${currentBook.universityOrBoard})`
-                      )
-                    }
-                    className="flex-1 min-w-[200px] bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm py-3 px-6 rounded-xl flex items-center justify-center space-x-2 transition shadow-md"
-                  >
-                    <BookOpen className="w-4 h-4 text-emerald-400" />
-                    <span>Order Copies / Bulk Purchase</span>
-                  </button>
-
-                  <button
-                    onClick={onOpenSubmitModal}
-                    className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-bold text-xs sm:text-sm py-3 px-5 rounded-xl flex items-center space-x-2 transition"
-                  >
-                    <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <span>Publish Your Manuscript</span>
-                  </button>
-                </div>
               </div>
             </div>
 
@@ -496,8 +395,12 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
             </div>
           </div>
         </div>
-          </>
-        )}
+              )}
+            </BookDetailFrame>
+          ) : (
+            <BookCatalogue books={books} onOpen={openBook} onPublish={onOpenSubmitModal} />
+          )}
+        </div>
 
         {/* ========================================================================= */}
         {/* COMPREHENSIVE PUBLICATION SERVICES SUITE                                  */}
@@ -527,9 +430,6 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                     <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                       {getServiceIcon(srv.iconName)}
                     </div>
-                    <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-                      Official Service
-                    </span>
                   </div>
 
                   <div>
@@ -564,7 +464,7 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                     onClick={() => onRequestPublicationService(`Publication Service: ${srv.title}`)}
                     className="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center space-x-1.5"
                   >
-                    <span>Inquire for {srv.title.split(" ")[0]}</span>
+                    <span>Ask about this</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>

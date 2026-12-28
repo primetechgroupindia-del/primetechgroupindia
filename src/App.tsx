@@ -58,6 +58,7 @@ export default function App() {
   const [isBookSubmissionOpen, setIsBookSubmissionOpen] = useState<boolean>(false);
   const [chatAsk, setChatAsk] = useState<{ text: string; id: number } | null>(null);
   const [contactPrefillService, setContactPrefillService] = useState<string>("");
+  const [contactPrefillMessage, setContactPrefillMessage] = useState<string>("");
 
   // ---- Page routing (each menu item opens its own page) ----
   const pathname = usePathname();
@@ -82,7 +83,7 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     const customTitle = routeFromPath ? cms.content.settings.pages[routeFromPath.id]?.title : "";
     if (isAdminRoute) {
-      document.title = "Super Admin | Prime Tech Group";
+      // the admin panel sets its own title, with the number of waiting messages
     } else if (customTitle) {
       document.title = customTitle;
     } else if (currentRoute && currentRoute.id !== "home") {
@@ -135,6 +136,7 @@ export default function App() {
   };
 
   const handleRequestProject = (project: EngineeringProject) => {
+    setContactPrefillMessage("");
     setContactPrefillService(`Project Request: ${project.title} (${project.domain})`);
     handleNavigate("contact");
   };
@@ -142,17 +144,20 @@ export default function App() {
   // A plain visit to Contact must not keep the previous project or service
   const handleMenuNavigate = (sectionId: string) => {
     setContactPrefillService("");
+    setContactPrefillMessage("");
     handleNavigate(sectionId);
   };
 
   const handleRequestService = (serviceName: string) => {
+    setContactPrefillMessage("");
     setContactPrefillService(serviceName);
     handleNavigate("contact");
   };
 
-  const handleEstimatorQuote = (summaryText: string) => {
-    setContactPrefillService(summaryText);
-    handleNavigate("contact");
+  const handleEstimatorQuote = (service: string, message: string) => {
+    setContactPrefillService(service);
+    setContactPrefillMessage(message);
+    navigateTo("/contact");
   };
 
   const pageProps: PageProps = {
@@ -165,6 +170,7 @@ export default function App() {
     onOpenAppointment: () => setIsAppointmentModalOpen(true),
     onAsk: (text) => setChatAsk({ text, id: Date.now() }),
     contactPrefillService,
+    contactPrefillMessage,
   };
   const ActivePage = currentRoute ? PAGE_COMPONENTS[currentRoute.id] : pathname === "/privacy" ? PrivacyPage : NotFoundPage;
 
@@ -239,7 +245,7 @@ export default function App() {
         isOpen={isEstimatorOpen}
         onClose={() => setIsEstimatorOpen(false)}
         onRequestQuote={handleEstimatorQuote}
-        darkMode={darkMode}
+        initial={({ patents: "patent", publication: "book", "pjsei-journal": "paper", "online-services": "thesis" } as const)[(currentRoute?.id ?? "") as "patents"]}
       />
 
       <BookSubmissionModal

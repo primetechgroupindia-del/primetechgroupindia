@@ -1,14 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { PUBLISHED_BOOKS } from "../data/publicationData";
+import { buildCatalogue } from "../lib/catalogue";
+import { pushSearch } from "../lib/router";
 import { drawPdfCover, useUploads } from "./PublicationShelf";
 
 const COLORS = ["#123B6D", "#7A2E1D", "#14532D", "#4A2368", "#8A5A00", "#0F4C5C"];
-const tidy = (s: string) => {
-  const t = s.replace(/\s+/g, " ").trim();
-  return t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s(:-])([a-z])/g, (_, a, b) => a + b.toUpperCase()) : t;
-};
-
 interface Book {
   key: string;
   title: string;
@@ -60,14 +56,17 @@ export const BookShelf3D: React.FC<{ onNavigate: (id: string) => void }> = ({ on
     return () => io.disconnect();
   }, []);
 
-  const books = useMemo<Book[]>(() => {
-    const seen = new Set<string>();
-    const fresh = uploads
-      .map((u: any) => ({ key: String(u.id), title: tidy(u.title.replace(/\sAUTHORS?\s.*$/i, "")), author: tidy(u.details?.Author || ""), isbn: (u.details?.ISBN || u.title).trim(), pdf: `/api/publications/${u.id}/pdf` }))
-      .filter((b) => !seen.has(b.isbn) && seen.add(b.isbn))
-      .slice(0, 8);
-    return fresh.length ? fresh : PUBLISHED_BOOKS.map((b) => ({ key: b.id, title: b.title, author: b.authors.map((a) => a.name).join(", ") }));
-  }, [uploads]);
+  const books = useMemo<Book[]>(
+    () =>
+      buildCatalogue(uploads)
+        .slice(0, 8)
+        .map((b) => ({ key: b.id, title: b.title, author: b.author, pdf: b.pdf })),
+    [uploads]
+  );
+  const openBook = (id: string) => {
+    onNavigate("publication");
+    pushSearch({ book: id });
+  };
 
   return (
     <section ref={ref} className="py-14 lg:py-20 bg-white dark:bg-slate-950 overflow-hidden">
@@ -80,7 +79,7 @@ export const BookShelf3D: React.FC<{ onNavigate: (id: string) => void }> = ({ on
       <ul className="book-row mt-8 flex gap-9 overflow-x-auto snap-x pt-3 pb-6 px-4 sm:px-6 lg:px-[max(2rem,calc((100vw-80rem)/2+2rem))]">
         {books.map((b, i) => (
           <li key={b.key} className="snap-center shrink-0">
-            <Book3D book={b} color={COLORS[i % COLORS.length]} draw={near} onOpen={() => onNavigate("publication")} />
+            <Book3D book={b} color={COLORS[i % COLORS.length]} draw={near} onOpen={() => openBook(b.key)} />
           </li>
         ))}
       </ul>

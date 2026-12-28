@@ -255,6 +255,21 @@ button:disabled {
   background: repeating-linear-gradient(90deg, #f8f5ec 0 1px, #d9d3c2 1px 2px);
 }
 
+.book-card {
+  transition: border-color 0.2s, box-shadow 0.3s;
+}
+.book-card:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 16px 32px -20px rgb(11 30 59 / 0.5);
+}
+.book-card:hover .book3d-body {
+  transform: rotateY(-4deg) scale(1.03);
+}
+::view-transition-group(*) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 /* "What we do": a line connects the divisions */
 .flow-line::before,
 .flow-line::after {
