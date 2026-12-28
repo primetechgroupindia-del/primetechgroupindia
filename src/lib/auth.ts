@@ -5,11 +5,7 @@ import firebaseConfig from "../../firebase-applet-config.json";
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
 export const auth = getAuth(app);
 
-export const googleProvider = new GoogleAuthProvider();
-googleProvider.addScope("https://mail.google.com/");
-googleProvider.addScope("https://www.googleapis.com/auth/forms.body");
-googleProvider.addScope("https://www.googleapis.com/auth/forms.responses.readonly");
-googleProvider.addScope("https://www.googleapis.com/auth/drive");
+export const googleProvider = new GoogleAuthProvider(); // identity only: login needs no Gmail or Drive access
 
 let cachedAccessToken: string | null = null;
 

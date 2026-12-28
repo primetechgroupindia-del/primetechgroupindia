@@ -23,3 +23,43 @@ grant select, insert, delete on public.library_files to service_role;
 alter table public.library_files add column if not exists details jsonb not null default '{}'::jsonb;
 alter table public.library_files add column if not exists published boolean not null default false;
 grant update on public.library_files to service_role;
+
+-- Website forms: inquiries, appointments, manuscripts, book proposals, newsletter (safe to run again)
+create table if not exists public.submissions (
+  id bigint generated always as identity primary key,
+  ticket_id text not null unique,
+  type text not null,
+  name text not null,
+  email text not null,
+  phone text not null default '',
+  service text not null default '',
+  message text not null default '',
+  appointment_date text,
+  appointment_time text,
+  details jsonb not null default '{}'::jsonb,
+  file_path text,
+  file_name text,
+  status text not null default 'New',
+  created_at timestamptz not null default now()
+);
+create index if not exists submissions_created_at_idx on public.submissions (created_at desc);
+alter table public.submissions enable row level security;
+revoke all on public.submissions from anon, authenticated;
+grant select, insert, update, delete on public.submissions to service_role;
+
+-- Super Admin edits and backups
+create table if not exists public.cms_content (
+  key text primary key,
+  value jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.cms_content enable row level security;
+revoke all on public.cms_content from anon, authenticated;
+grant select, insert, update, delete on public.cms_content to service_role;
+
+-- Private bucket for manuscripts sent by authors (25 MB, PDF / Word only)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('manuscripts', 'manuscripts', false, 26214400, array[
+  'application/pdf', 'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'])
+on conflict (id) do nothing;

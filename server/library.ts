@@ -1,6 +1,7 @@
 /** Super Admin file library: files in Supabase Storage, details in the library_files table. */
 import type { Express, RequestHandler, Request, Response } from "express";
 import crypto from "crypto";
+import { storageBase as base, supabase } from "./supabase.ts";
 
 const BUCKET = "library";
 const MAX_BYTES = 50 * 1024 * 1024;
@@ -13,20 +14,6 @@ const TYPES: Record<string, string> = {
   jpeg: "image/jpeg",
   png: "image/png",
 };
-
-async function supabase(route: string, init: RequestInit = {}): Promise<any> {
-  const url = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  if (!url || !key) throw new Error("Supabase is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.");
-  const res = await fetch(url + route, {
-    ...init,
-    headers: { apikey: key, ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}), "Content-Type": "application/json", ...(init.headers || {}) },
-  });
-  const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
-  if (!res.ok) throw new Error(data?.message || data?.error || `Supabase error ${res.status}`);
-  return data;
-}
 
 const handle = (fn: (req: Request, res: Response) => Promise<any>): RequestHandler => (req, res) => {
   fn(req, res).catch((e) => {
@@ -42,7 +29,6 @@ const cleanDetails = (d: any) =>
       .map(([k, v]) => [k.slice(0, 40), String(v ?? "").slice(0, 2000)])
   );
 
-const base = () => (process.env.SUPABASE_URL || "").replace(/\/+$/, "") + "/storage/v1";
 const validPath = (p: string) => /^(books|journals|research-papers|other)\/[0-9a-f-]{36}\.(pdf|docx?|jpe?g|png)$/.test(p);
 
 export function registerLibraryRoutes(app: Express, requireAdmin: RequestHandler) {

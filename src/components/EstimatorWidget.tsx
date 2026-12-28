@@ -165,14 +165,14 @@ export const EstimatorWidget: React.FC<EstimatorWidgetProps> = ({
         {/* Calculated Result Box */}
         <div className="p-5 rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 border border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <span className="text-[10px] font-extrabold uppercase text-amber-400 block">
+            <span className="text-xs font-extrabold uppercase text-amber-400 block">
               Estimated Delivery Time
             </span>
             <span className="text-xl sm:text-2xl font-black text-white flex items-center space-x-2 mt-0.5">
               <Clock className="w-5 h-5 text-amber-400" />
               <span>{timeline}</span>
             </span>
-            <p className="text-[11px] text-slate-400 mt-1 flex items-center space-x-1">
+            <p className="text-xs text-slate-400 mt-1 flex items-center space-x-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
               <span>Includes quality assurance & technical support</span>
             </p>

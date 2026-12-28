@@ -8,6 +8,6 @@ export interface PageProps {
   onRequestProject: (project: EngineeringProject) => void;
   onOpenEstimator: () => void;
   onOpenSubmitModal: () => void;
-  onOpenAuthorPortal: () => void;
+  onOpenAppointment: () => void;
   contactPrefillService: string;
 }

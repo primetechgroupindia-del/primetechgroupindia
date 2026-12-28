@@ -1,6 +1,4 @@
-import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import * as schema from "./schema.ts";
 
 const { Pool } = pg;
 
@@ -8,6 +6,7 @@ declare global {
   var _postgresPool: pg.Pool | undefined;
 }
 
+/** Only used when the site runs on its own PostgreSQL (SQL_HOST) instead of Supabase. */
 export const createPool = () => {
   if (!global._postgresPool) {
     global._postgresPool = new Pool({
@@ -18,23 +17,9 @@ export const createPool = () => {
       max: 10,
       connectionTimeoutMillis: 15000,
     });
-
     global._postgresPool.on("error", (err) => {
       console.error("Unexpected error on idle SQL pool client:", err);
     });
   }
   return global._postgresPool;
-};
-
-export const getDb = () => {
-  if (!process.env.SQL_HOST) {
-    return null;
-  }
-  try {
-    const pool = createPool();
-    return drizzle(pool, { schema });
-  } catch (e) {
-    console.error("Failed to initialize database connection:", e);
-    return null;
-  }
 };

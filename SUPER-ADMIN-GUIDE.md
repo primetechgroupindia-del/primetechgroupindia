@@ -21,7 +21,11 @@ Open **http://localhost:3000/admin** (or `https://your-domain/admin`).
 
 Changes are a **draft** until you press **Publish changes**. The original source files are never modified.
 
-## Where edits are stored
-- With PostgreSQL configured (`SQL_HOST`…): in table `cms_content` (created automatically).
-- Otherwise: JSON files in `cms-data/` (change with `CMS_DATA_DIR`). On hosts with a temporary disk
-  (e.g. Cloud Run) use PostgreSQL or a mounted volume so edits survive redeploys.
+## Where data is stored
+Everything is saved in Supabase (run `supabase-setup.sql` once; it is safe to run again):
+- `cms_content`: website edits and backups
+- `submissions`: inquiries, appointments, manuscripts, book proposals, reviewer applications, newsletter
+- `manuscripts` storage bucket (private): files sent by authors
+
+Needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. The website does not send e-mail
+notifications: check **Inquiries** in the admin panel. Changing `SUPER_ADMIN_PASSWORD` logs everyone out.

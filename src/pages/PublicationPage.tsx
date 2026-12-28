@@ -10,7 +10,6 @@ const PublicationPage: React.FC<PageProps> = (p) => (
       darkMode={p.darkMode}
       onRequestPublicationService={(service) => p.onRequestService(service)}
       onOpenSubmitModal={p.onOpenSubmitModal}
-      onOpenAuthorPortal={p.onOpenAuthorPortal}
     />
   </PageShell>
 );

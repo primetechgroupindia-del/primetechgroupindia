@@ -74,7 +74,7 @@ export const Dashboard: React.FC<{ go: (v: string) => void }> = ({ go }) => {
             </div>
             <div className="flex justify-between">
               <dt className={t.muted}>Storage</dt>
-              <dd className="font-semibold">{cms.storage === "postgresql" ? "PostgreSQL database" : "Server files (cms-data folder)"}</dd>
+              <dd className="font-semibold">{cms.storage === "supabase" ? "Supabase database" : cms.storage === "postgresql" ? "PostgreSQL database" : "Server files (cms-data folder)"}</dd>
             </div>
           </dl>
         </Card>

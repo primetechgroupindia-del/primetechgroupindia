@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { sendSubmission } from "../lib/submit";
+import { FormError } from "./FormError";
 import { Calendar, Clock, Mail, CheckCircle, Send, X, ShieldCheck, User, Phone, Sparkles } from "lucide-react";
 
 interface AppointmentModalProps {
@@ -25,29 +27,20 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   });
 
   const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [ticketId, setTicketId] = useState("");
+  const [error, setError] = useState("");
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.date) return;
-
     setLoading(true);
-
+    setError("");
     try {
-      const res = await fetch("/api/appointments", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-      const data = await res.json();
-      setTicketId(data.ticketId || `APT-${Math.floor(100000 + Math.random() * 900000)}`);
-      setSubmitted(true);
-    } catch (err) {
-      setTicketId(`APT-${Math.floor(100000 + Math.random() * 900000)}`);
-      setSubmitted(true);
+      const { ticketId } = await sendSubmission("Appointment", formData);
+      setTicketId(ticketId);
+    } catch (err: any) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
@@ -91,68 +84,30 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <h3 className="text-xl font-extrabold tracking-tight">Book Technical Appointment</h3>
-              <span className="text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-full">
-                Admin Dispatch
-              </span>
+              <h3 className="text-xl font-extrabold tracking-tight">Book a consultation</h3>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Schedule an exclusive one-on-one consultation with Prime Tech Group experts.
+              Choose a date and time. We will confirm it with you.
             </p>
           </div>
         </div>
 
-        {/* Admin Notification Banner */}
-        <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center space-x-2 text-xs text-slate-300">
-          <Mail className="w-4 h-4 text-slate-400 flex-shrink-0" />
-          <span>
-            Target Admin Email: <strong className="text-slate-100 font-mono">primeiot.innovation@gmail.com</strong>
-          </span>
-        </div>
-
-        {submitted ? (
-          <div className="p-6 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-4 text-center">
-            <CheckCircle className="w-12 h-12 text-slate-300 mx-auto" />
-            <div>
-              <h4 className="font-extrabold text-lg text-white">Appointment Scheduled & Admin Notified!</h4>
-              <p className="text-xs text-slate-400 mt-1">
-                Booking ID: <span className="font-mono font-bold text-slate-200">{ticketId}</span>
-              </p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-left text-xs space-y-2 text-slate-300">
-              <div className="flex justify-between">
-                <span className="text-slate-400">Client Name:</span>
-                <span className="font-bold text-white">{formData.name}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Scheduled Date:</span>
-                <span className="font-bold text-slate-200">{formData.date}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Slot:</span>
-                <span className="font-bold text-slate-200">{formData.timeSlot}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Domain:</span>
-                <span className="font-bold text-slate-200">{formData.service}</span>
-              </div>
-              <div className="pt-2 border-t border-slate-800 flex items-center space-x-1 text-[11px] text-slate-400">
-                <Mail className="w-3.5 h-3.5 text-slate-400" />
-                <span>
-                  Dispatched directly to <strong className="text-slate-200 font-mono">primeiot.innovation@gmail.com</strong>
-                </span>
-              </div>
-            </div>
-
+        {ticketId ? (
+          <div role="status" className="space-y-3">
+            <CheckCircle className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
+            <h4 className="font-bold text-lg">We have received your appointment request</h4>
+            <p className="text-sm">
+              Reference <strong className="font-mono">{ticketId}</strong>: {formData.date}, {formData.timeSlot}. We will contact you to confirm the time.
+            </p>
             <button
+              type="button"
               onClick={() => {
-                setSubmitted(false);
+                setTicketId("");
                 onClose();
               }}
-              className="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-6 py-2.5 rounded-xl border border-slate-700 transition"
+              className="bg-[#0B1E3B] hover:bg-blue-900 text-white font-bold text-sm px-6 py-2.5 rounded-xl transition"
             >
-              Close & Done
+              Done
             </button>
           </div>
         ) : (
@@ -288,13 +243,14 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               ></textarea>
             </div>
 
+            <FormError message={error} />
             <button
               type="submit"
               disabled={loading}
               className="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-xl border border-slate-700 shadow-xs transition flex items-center justify-center space-x-2"
             >
               <Send className="w-4 h-4 text-slate-300" />
-              <span>{loading ? "Booking Appointment..." : "Confirm Appointment & Send to Admin Email"}</span>
+              <span>{loading ? "Booking Appointment..." : "Request appointment"}</span>
             </button>
           </form>
         )}

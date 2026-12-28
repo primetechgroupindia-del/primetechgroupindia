@@ -73,20 +73,20 @@ export const DivisionIoT: React.FC<DivisionIoTProps> = ({
   return (
     <section
       id="iot"
-      className={`py-20 transition-colors ${
-        darkMode ? "bg-slate-950 text-white" : "bg-white text-slate-900"
+      className={`pt-6 pb-14 transition-colors ${
+        darkMode ? "bg-slate-950 text-white" : "bg-[#F8FAFC] text-slate-900"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+        <div className="max-w-3xl mb-10 space-y-3">
           <div className="inline-flex items-center space-x-2 bg-blue-50 dark:bg-slate-800 border border-blue-200/80 dark:border-slate-700 px-3.5 py-1 rounded-full text-xs font-bold text-[#0B1E3B] dark:text-slate-300">
             <Cpu className="w-3.5 h-3.5 text-blue-600 dark:text-slate-400" />
             <span>Division 02 • Prime IoT & Embedded Systems</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-[#0B1E3B] dark:text-white">
-            Prime IoT & <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-indigo-800 to-[#0B1E3B] dark:from-blue-400 dark:to-indigo-300">Innovation</span>
-          </h2>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[#0B1E3B] dark:text-white">
+            Prime IoT & <span className="text-blue-700 dark:text-blue-300">Innovation</span>
+          </h1>
           <p className="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed font-medium">
             Delivering robust hardware engineering, embedded systems, custom PCBs, edge AI integration, and cloud IoT dashboards for industrial and academic deployment.
           </p>
@@ -99,9 +99,7 @@ export const DivisionIoT: React.FC<DivisionIoTProps> = ({
             return (
               <div
                 key={idx}
-                className={`p-6 rounded-3xl border transition-all duration-300 glass-panel relative overflow-hidden flex flex-col justify-between hover:-translate-y-1 ${
-                  isFeatured ? "lg:col-span-2" : ""
-                } ${
+                className={`p-6 rounded-3xl border transition-all duration-300 glass-panel relative overflow-hidden flex flex-col justify-between ${
                   darkMode
                     ? "bg-slate-900/80 border-slate-800 hover:border-blue-500/40 text-slate-100"
                     : "bg-white border-slate-200/90 hover:border-blue-300 text-slate-800 shadow-2xs"
@@ -113,13 +111,13 @@ export const DivisionIoT: React.FC<DivisionIoTProps> = ({
                       <CircuitBoard className="w-6 h-6 text-blue-600 dark:text-slate-300" />
                     </div>
                     {isFeatured && (
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                      <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
                         Featured Domain
                       </span>
                     )}
                   </div>
                   <h3 className="font-extrabold text-lg mb-2 text-[#0B1E3B] dark:text-white">{srv.title}</h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
                     {srv.desc}
                   </p>
                 </div>
@@ -129,7 +127,7 @@ export const DivisionIoT: React.FC<DivisionIoTProps> = ({
                     {srv.tech.map((t, i) => (
                       <span
                         key={i}
-                        className="text-[10px] font-semibold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 dark:bg-slate-800/80 dark:text-slate-300 dark:border-slate-700/80"
+                        className="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80 dark:bg-slate-800/80 dark:text-slate-300 dark:border-slate-700/80"
                       >
                         {t}
                       </span>

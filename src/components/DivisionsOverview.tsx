@@ -1,74 +1,39 @@
 import React from "react";
-import {
-  ArrowRight,
-  BookOpen,
-  Building2,
-  Cpu,
-  FileText,
-  Globe,
-  Lightbulb,
-  Mail,
-  ShieldCheck,
-} from "lucide-react";
-
-interface DivisionsOverviewProps {
-  darkMode: boolean;
-  onNavigate: (id: string) => void;
-}
+import { ArrowRight, BookOpen, Cpu, FileText, Globe, Lightbulb, ShieldCheck } from "lucide-react";
 
 const ITEMS = [
-  { id: "about", icon: Building2, title: "About Us", text: "Who we are, our mission and how Prime Tech Group works." },
-  { id: "publication", icon: BookOpen, title: "PrimeTech Publication", text: "Book publishing with ISBN support for authors and institutions." },
-  { id: "pjsei-journal", icon: FileText, title: "PJSEI Journal", text: "Prime Journal of Science, Engineering & Innovation." },
-  { id: "iot", icon: Cpu, title: "Prime IoT", text: "IoT and embedded systems development and solutions." },
-  { id: "projects", icon: Lightbulb, title: "Engineering Projects", text: "BE/BTech & MTech project guidance across domains." },
-  { id: "patents", icon: ShieldCheck, title: "Patent & IP", text: "Patent search, drafting and filing consultancy." },
-  { id: "online-services", icon: Globe, title: "Online Services", text: "Research and academic support services online." },
-  { id: "contact", icon: Mail, title: "Contact Us", text: "Talk to our desk and send your requirement." },
+  { id: "publication", icon: BookOpen, title: "PrimeTech Publication", text: "Textbooks, question banks and monographs, with ISBN, typesetting and print." },
+  { id: "pjsei-journal", icon: FileText, title: "PJSEI Journal", text: "Our peer-reviewed journal of science, engineering and innovation." },
+  { id: "iot", icon: Cpu, title: "Prime IoT", text: "Embedded systems, PCB design, firmware and industrial automation." },
+  { id: "projects", icon: Lightbulb, title: "Engineering Projects", text: "Project guidance for Diploma, BE/BTech, MTech and MSc students." },
+  { id: "patents", icon: ShieldCheck, title: "Patents & IP", text: "Prior-art search, drafting and filing for patents, trademarks and copyright." },
+  { id: "online-services", icon: Globe, title: "Online Services", text: "Paper formatting, thesis guidance, CAD, software and training." },
 ];
 
-/** Landing-page grid: every card opens its own page. */
-export const DivisionsOverview: React.FC<DivisionsOverviewProps> = ({ darkMode, onNavigate }) => (
-  <section className={`py-20 ${darkMode ? "bg-[#071326]" : "bg-[#F8FAFC]"}`}>
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="text-center max-w-2xl mx-auto mb-12">
-        <span className={`text-xs font-black uppercase tracking-widest ${darkMode ? "text-amber-400" : "text-blue-700"}`}>
-          Explore
-        </span>
-        <h2 className="text-3xl sm:text-4xl font-black mt-2">Our Divisions</h2>
-        <p className={`mt-3 text-sm sm:text-base ${darkMode ? "text-slate-400" : "text-slate-600"}`}>
-          Choose a division to open its dedicated page.
+/** Landing-page list: every row opens its own page. */
+export const DivisionsOverview: React.FC<{ onNavigate: (id: string) => void }> = ({ onNavigate }) => (
+  <section className="py-14 lg:py-20 bg-[#F8FAFC] dark:bg-[#071326]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 lg:gap-12">
+      <div className="lg:col-span-4">
+        <h2 className="text-3xl font-bold tracking-tight text-[#0B1E3B] dark:text-white">What we do</h2>
+        <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-400">
+          Six divisions work together, so one idea can go from prototype to patent to published paper with the same team.
         </p>
       </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <ul className="lg:col-span-8 border-t border-slate-200 dark:border-slate-800">
         {ITEMS.map(({ id, icon: Icon, title, text }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => onNavigate(id)}
-            className={`group text-left rounded-2xl border p-6 shadow-sm transition ${
-              darkMode
-                ? "bg-[#0B1E3B]/70 border-blue-900/60 hover:border-amber-400/70"
-                : "bg-white border-slate-200 hover:border-blue-400"
-            }`}
-          >
-            <span
-              className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${
-                darkMode ? "bg-blue-900/50 text-amber-300" : "bg-blue-50 text-blue-700"
-              }`}
-            >
-              <Icon className="w-6 h-6" />
-            </span>
-            <h3 className="font-black text-base">{title}</h3>
-            <p className={`mt-1.5 text-xs leading-relaxed ${darkMode ? "text-slate-400" : "text-slate-600"}`}>{text}</p>
-            <span className={`mt-4 inline-flex items-center gap-1 text-xs font-bold ${darkMode ? "text-amber-300" : "text-blue-700"}`}>
-              Open page
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-            </span>
-          </button>
+          <li key={id} className="border-b border-slate-200 dark:border-slate-800">
+            <button type="button" onClick={() => onNavigate(id)} className="group w-full text-left py-5 flex items-start sm:items-center gap-4 sm:gap-5">
+              <Icon className="w-6 h-6 shrink-0 text-blue-700 dark:text-blue-300" />
+              <span className="flex-1 sm:grid sm:grid-cols-[13rem_1fr] sm:gap-5 sm:items-baseline">
+                <span className="block text-lg font-bold text-[#0B1E3B] dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-300">{title}</span>
+                <span className="block text-sm sm:text-base text-slate-600 dark:text-slate-400">{text}</span>
+              </span>
+              <ArrowRight className="w-5 h-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-blue-700" />
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   </section>
 );

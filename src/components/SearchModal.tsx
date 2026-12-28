@@ -116,7 +116,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             {/* PrimeTech Publications */}
             {filteredPublications.length > 0 && (
               <div className="space-y-2">
-                <h4 className="font-bold text-emerald-400 flex items-center space-x-1 uppercase text-[11px]">
+                <h4 className="font-bold text-emerald-400 flex items-center space-x-1 uppercase text-xs">
                   <BookOpen className="w-3.5 h-3.5" />
                   <span>PrimeTech Publication & Books ({filteredPublications.length})</span>
                 </h4>
@@ -132,7 +132,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     >
                       <div>
                         <p className="font-bold text-slate-200">{p.title}</p>
-                        <p className="text-[10px] text-slate-400 line-clamp-1">{p.subtitle}</p>
+                        <p className="text-xs text-slate-400 line-clamp-1">{p.subtitle}</p>
                       </div>
                       <ArrowRight className="w-4 h-4 text-emerald-400" />
                     </div>
@@ -144,7 +144,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             {/* PJSEI Research Journal match */}
             {isJournalMatched && (
               <div className="space-y-2">
-                <h4 className="font-bold text-blue-400 flex items-center space-x-1 uppercase text-[11px]">
+                <h4 className="font-bold text-blue-400 flex items-center space-x-1 uppercase text-xs">
                   <FileText className="w-3.5 h-3.5" />
                   <span>Research Journal • Prime Journal of Science, Engineering & Innovation</span>
                 </h4>
@@ -159,7 +159,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     <p className="font-bold text-slate-200">
                       Volume 1, Issue 1 (Inaugural Issue) – Call for Papers Active
                     </p>
-                    <p className="text-[10px] text-slate-400">
+                    <p className="text-xs text-slate-400">
                       Submit research papers across 6 multidisciplinary tracks • Double-Blind Peer Review
                     </p>
                   </div>
@@ -171,7 +171,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             {/* PJSEI Research Papers (if any published) */}
             {filteredJournalPapers.length > 0 && (
               <div className="space-y-2">
-                <h4 className="font-bold text-blue-400 flex items-center space-x-1 uppercase text-[11px]">
+                <h4 className="font-bold text-blue-400 flex items-center space-x-1 uppercase text-xs">
                   <FileText className="w-3.5 h-3.5" />
                   <span>PJSEI Research Journal Papers ({filteredJournalPapers.length})</span>
                 </h4>
@@ -187,7 +187,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     >
                       <div>
                         <p className="font-bold text-slate-200">{paper.title}</p>
-                        <p className="text-[10px] text-slate-400 line-clamp-1">
+                        <p className="text-xs text-slate-400 line-clamp-1">
                           By {paper.authors.join(", ")} • {paper.track} • DOI: {paper.doi}
                         </p>
                       </div>
@@ -201,7 +201,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             {/* Projects */}
             {filteredProjects.length > 0 && (
               <div className="space-y-2">
-                <h4 className="font-bold text-amber-500 flex items-center space-x-1 uppercase text-[11px]">
+                <h4 className="font-bold text-amber-500 flex items-center space-x-1 uppercase text-xs">
                   <Layers className="w-3.5 h-3.5" />
                   <span>Engineering Projects ({filteredProjects.length})</span>
                 </h4>
@@ -217,7 +217,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     >
                       <div>
                         <p className="font-bold text-slate-200">{p.title}</p>
-                        <p className="text-[10px] text-slate-400">{p.domain} • {p.level}</p>
+                        <p className="text-xs text-slate-400">{p.domain} • {p.level}</p>
                       </div>
                       <ArrowRight className="w-4 h-4 text-amber-400" />
                     </div>
@@ -229,7 +229,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             {/* Patent Services */}
             {filteredPatents.length > 0 && (
               <div className="space-y-2">
-                <h4 className="font-bold text-rose-500 flex items-center space-x-1 uppercase text-[11px]">
+                <h4 className="font-bold text-rose-500 flex items-center space-x-1 uppercase text-xs">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>Patent & IP Services ({filteredPatents.length})</span>
                 </h4>
@@ -245,7 +245,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     >
                       <div>
                         <p className="font-bold text-slate-200">{s.title}</p>
-                        <p className="text-[10px] text-slate-400">Timeline: {s.timeline}</p>
+                        <p className="text-xs text-slate-400">Timeline: {s.timeline}</p>
                       </div>
                       <ArrowRight className="w-4 h-4 text-rose-400" />
                     </div>
@@ -257,7 +257,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             {/* Online Research Services */}
             {filteredServices.length > 0 && (
               <div className="space-y-2">
-                <h4 className="font-bold text-cyan-400 flex items-center space-x-1 uppercase text-[11px]">
+                <h4 className="font-bold text-cyan-400 flex items-center space-x-1 uppercase text-xs">
                   <FileText className="w-3.5 h-3.5" />
                   <span>Research & Online Services ({filteredServices.length})</span>
                 </h4>
@@ -273,7 +273,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     >
                       <div>
                         <p className="font-bold text-slate-200">{s.title}</p>
-                        <p className="text-[10px] text-slate-400">{s.category}</p>
+                        <p className="text-xs text-slate-400">{s.category}</p>
                       </div>
                       <ArrowRight className="w-4 h-4 text-cyan-400" />
                     </div>

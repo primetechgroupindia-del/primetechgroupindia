@@ -41,14 +41,12 @@ interface DivisionPublicationProps {
   darkMode: boolean;
   onRequestPublicationService: (serviceName: string) => void;
   onOpenSubmitModal: () => void;
-  onOpenAuthorPortal: () => void;
 }
 
 export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
   darkMode = false,
   onRequestPublicationService,
   onOpenSubmitModal,
-  onOpenAuthorPortal,
 }) => {
   const [selectedBookId, setSelectedBookId] = useState<string>("book-rgpv-chemistry");
   const [activeSyllabusTab, setActiveSyllabusTab] = useState<number>(0);
@@ -83,35 +81,21 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
   };
 
   return (
-    <section id="publication" className="py-20 lg:py-28 relative scroll-mt-20 overflow-hidden">
-      {/* Background Ambience */}
-      <div className="absolute inset-0 pointer-events-none -z-10">
-        <div
-          className={`absolute top-1/4 right-0 w-96 h-96 rounded-full blur-3xl opacity-20 ${
-            darkMode ? "bg-emerald-600/30" : "bg-emerald-400/20"
-          }`}
-        />
-        <div
-          className={`absolute bottom-1/4 left-0 w-96 h-96 rounded-full blur-3xl opacity-20 ${
-            darkMode ? "bg-indigo-600/30" : "bg-indigo-400/20"
-          }`}
-        />
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+    <section id="publication" className="pt-6 pb-14 relative scroll-mt-20 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
+        <div className="max-w-3xl space-y-3">
           <div className="inline-flex items-center space-x-2 bg-blue-50 dark:bg-slate-800 border border-blue-200/80 dark:border-slate-700 text-[#0B1E3B] dark:text-slate-300 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
             <BookOpen className="w-4 h-4 text-blue-600" />
             <span>Division 01 • PrimeTech Publication</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#0B1E3B] dark:text-white">
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[#0B1E3B] dark:text-white">
             Academic & Science{" "}
-            <span className="bg-gradient-to-r from-blue-700 via-indigo-800 to-[#0B1E3B] dark:from-blue-400 dark:via-blue-300 dark:to-indigo-300 bg-clip-text text-transparent">
+            <span className="text-blue-700 dark:text-blue-300">
               Publication Showcase
             </span>
-          </h2>
+          </h1>
 
           <p className="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed font-medium">
             PrimeTech Publication publishes curriculum-aligned textbooks, solved question books, and laboratory manuals with registered ISBNs, professional typesetting, and peer-reviewed rigor.
@@ -151,7 +135,7 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <span
-                    className={`text-[10px] font-extrabold uppercase tracking-wider block ${
+                    className={`text-xs font-extrabold uppercase tracking-wider block ${
                       isSelected ? "text-amber-400" : "text-slate-500"
                     }`}
                   >
@@ -160,7 +144,7 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                   <div className="font-extrabold text-sm truncate">
                     {book.title}
                   </div>
-                  <span className="text-[11px] opacity-75 truncate block">
+                  <span className="text-xs opacity-75 truncate block">
                     {book.authors[0]?.name}
                   </span>
                 </div>
@@ -186,11 +170,11 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                   <BookOpen className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <span className={`text-[10px] font-extrabold uppercase tracking-wider block ${isSelected ? "text-amber-400" : "text-slate-500"}`}>
+                  <span className={`text-xs font-extrabold uppercase tracking-wider block ${isSelected ? "text-amber-400" : "text-slate-500"}`}>
                     {u.details?.Type || "Book"}
                   </span>
                   <div className="font-extrabold text-sm truncate">{u.title}</div>
-                  <span className="text-[11px] opacity-75 truncate block">{u.details?.Author}</span>
+                  <span className="text-xs opacity-75 truncate block">{u.details?.Author}</span>
                 </div>
               </button>
             );
@@ -272,7 +256,7 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                       <div className="font-extrabold text-xs text-slate-900 dark:text-white">
                         {pillar.title}
                       </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">
+                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">
                         {pillar.subtitle}
                       </div>
                     </div>
@@ -304,7 +288,7 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                       <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>Curriculum Units & Chapter Content</span>
                     </h4>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                       {currentBook.universityOrBoard}
                     </span>
                   </div>
@@ -345,7 +329,7 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                             className="w-full p-3 text-left flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                           >
                             <div className="flex items-center space-x-2.5">
-                              <span className="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-mono text-[10px] font-bold">
+                              <span className="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-mono text-xs font-bold">
                                 {ch.unit}
                               </span>
                               <span>{ch.title}</span>
@@ -364,7 +348,7 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                                   {ch.topics.map((top, tIdx) => (
                                     <span
                                       key={tIdx}
-                                      className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                                      className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
                                     >
                                       {top}
                                     </span>
@@ -395,11 +379,11 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                           <span className="text-slate-900 dark:text-white font-extrabold">
                             {sq.question}
                           </span>
-                          <span className="text-[10px] bg-amber-200 dark:bg-amber-900/60 text-amber-900 dark:text-amber-300 px-2 py-0.5 rounded-md flex-shrink-0 ml-2">
+                          <span className="text-xs bg-amber-200 dark:bg-amber-900/60 text-amber-900 dark:text-amber-300 px-2 py-0.5 rounded-md flex-shrink-0 ml-2">
                             {sq.marks}
                           </span>
                         </div>
-                        <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">
+                        <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
                           <span className="font-bold text-emerald-700 dark:text-emerald-400">
                             Model Solution:{" "}
                           </span>
@@ -479,7 +463,7 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                             .join("")}
                         </div>
                         <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
+                          <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
                             {author.role}
                           </span>
                           <h5 className="font-extrabold text-sm text-slate-900 dark:text-white mt-1">
@@ -493,13 +477,13 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                           <GraduationCap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                           <span>{author.qualifications}</span>
                         </p>
-                        <p className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                        <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                           {author.affiliation}
                         </p>
                       </div>
                     </div>
 
-                    <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-700/60 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-700/60 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                       <span>Subject: {author.subject}</span>
                       <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center space-x-0.5">
                         <span>Prime Author</span>
@@ -543,7 +527,7 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                     <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                       {getServiceIcon(srv.iconName)}
                     </div>
-                    <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+                    <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
                       Official Service
                     </span>
                   </div>
@@ -558,7 +542,7 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                   </div>
 
                   <div className="space-y-1.5 pt-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                       Deliverables:
                     </span>
                     <ul className="space-y-1">
@@ -619,7 +603,7 @@ export const DivisionPublication: React.FC<DivisionPublicationProps> = ({
                     {step.title}
                   </h4>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                   {step.desc}
                 </p>
               </div>

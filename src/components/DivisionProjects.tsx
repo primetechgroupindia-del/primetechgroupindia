@@ -71,20 +71,20 @@ export const DivisionProjects: React.FC<DivisionProjectsProps> = ({
   return (
     <section
       id="projects"
-      className={`py-20 transition-colors ${
+      className={`pt-6 pb-14 transition-colors ${
         darkMode ? "bg-slate-900 text-white" : "bg-slate-50 text-slate-900"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+        <div className="max-w-3xl mb-10 space-y-3">
           <div className="inline-flex items-center space-x-2 bg-blue-50 dark:bg-slate-800 border border-blue-200/80 dark:border-slate-700 px-3.5 py-1 rounded-full text-xs font-bold text-[#0B1E3B] dark:text-slate-300">
             <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-slate-400" />
             <span>Division 03 • Engineering Projects R&D</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-[#0B1E3B] dark:text-white">
-            Engineering <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-indigo-800 to-[#0B1E3B] dark:from-blue-400 dark:via-blue-300 dark:to-indigo-300">Projects Catalog</span>
-          </h2>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[#0B1E3B] dark:text-white">
+            Engineering <span className="text-blue-700 dark:text-blue-300">Projects Catalog</span>
+          </h1>
           <p className="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed font-medium">
             Explore ready-to-implement and custom research project prototypes complete with circuit diagrams, PCB layout files, simulation scripts, and IEEE format reports.
           </p>
@@ -176,14 +176,10 @@ export const DivisionProjects: React.FC<DivisionProjectsProps> = ({
         {/* Projects Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProjects.map((project, index) => {
-            const isWideBento = index === 0 && filteredProjects.length > 2;
-
             return (
               <div
                 key={project.id}
-                className={`rounded-3xl border overflow-hidden transition-all duration-300 glass-panel flex flex-col justify-between hover:-translate-y-1 ${
-                  isWideBento ? "md:col-span-2" : ""
-                } ${
+                className={`rounded-3xl border overflow-hidden transition-all duration-300 glass-panel flex flex-col justify-between ${
                   darkMode
                     ? "bg-slate-900/80 border-slate-800 hover:border-blue-500/40 text-white"
                     : "bg-white border-slate-200/90 hover:border-blue-300 text-slate-900 shadow-2xs"
@@ -195,18 +191,20 @@ export const DivisionProjects: React.FC<DivisionProjectsProps> = ({
                     <img
                       src={project.image}
                       alt={project.title}
-                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                      loading="lazy"
+                      onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
+                      className="w-full h-full object-cover"
                     />
                     <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                      <span className="bg-[#0B1E3B]/90 text-white text-[10px] font-bold uppercase px-2.5 py-1 rounded-lg border border-blue-900 shadow-xs">
+                      <span className="bg-[#0B1E3B]/90 text-white text-xs font-bold uppercase px-2.5 py-1 rounded-lg border border-blue-900 shadow-xs">
                         {project.domain}
                       </span>
-                      <span className="bg-slate-900/80 text-slate-200 text-[10px] font-bold uppercase px-2.5 py-1 rounded-lg border border-slate-700 shadow-xs">
+                      <span className="bg-slate-900/80 text-slate-200 text-xs font-bold uppercase px-2.5 py-1 rounded-lg border border-slate-700 shadow-xs">
                         {project.level}
                       </span>
                     </div>
                     {project.popular && (
-                      <span className="absolute top-3 right-3 bg-amber-400 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-lg shadow-xs flex items-center space-x-1">
+                      <span className="absolute bottom-3 left-3 bg-amber-400 text-slate-950 text-xs font-black px-2.5 py-1 rounded-lg shadow-xs flex items-center space-x-1">
                         <Sparkles className="w-3 h-3 text-slate-950" />
                         <span>Popular</span>
                       </span>
@@ -218,7 +216,7 @@ export const DivisionProjects: React.FC<DivisionProjectsProps> = ({
                     <h3 className="font-extrabold text-lg line-clamp-2 leading-snug text-[#0B1E3B] dark:text-white">
                       {project.title}
                     </h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
+                    <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-3 leading-relaxed">
                       {project.description}
                     </p>
 
@@ -227,7 +225,7 @@ export const DivisionProjects: React.FC<DivisionProjectsProps> = ({
                       {project.technologies.map((tech, idx) => (
                         <span
                           key={idx}
-                          className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-lg border ${
+                          className={`text-xs font-semibold px-2.5 py-0.5 rounded-lg border ${
                             darkMode
                               ? "bg-slate-800/80 border-slate-700/80 text-slate-300"
                               : "bg-slate-100 border-slate-200 text-slate-800"

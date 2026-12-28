@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { useCMS } from "./CMSProvider";
 import { cssPath, currentPage, fingerprint, normalizeText, resolvePath } from "./utils";
 

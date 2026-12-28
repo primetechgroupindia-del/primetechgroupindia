@@ -3,7 +3,7 @@
  *
  * - Login:  password (SUPER_ADMIN_PASSWORD) or Google (allowed e-mails only)
  * - Session: HMAC-signed bearer token (8h)
- * - Storage: PostgreSQL (if SQL_HOST is configured) or JSON files (CMS_DATA_DIR, default ./cms-data)
+ * - Storage: Supabase (table cms_content), else PostgreSQL (SQL_HOST), else JSON files (CMS_DATA_DIR)
  * - Public:  GET  /api/cms/content
  * - Admin:   PUT  /api/admin/content, backups, restore, session, login
  *
@@ -15,6 +15,8 @@ import fs from "fs";
 import path from "path";
 import { createPool } from "../src/db/index.ts";
 import { registerLibraryRoutes } from "./library.ts";
+import { registerSubmissionRoutes } from "./submissions.ts";
+import { hasSupabase, supabase } from "./supabase.ts";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const SESSION_HOURS = 8;
@@ -36,8 +38,13 @@ if (!adminPassword && !IS_PROD) {
   generatedPassword = true;
 }
 
-// Random per boot unless ADMIN_SESSION_SECRET is set (then sessions survive restarts)
-const sessionSecret = process.env.ADMIN_SESSION_SECRET || crypto.randomBytes(32).toString("hex");
+// Must be the same on every server instance, otherwise admins are logged out at random on Vercel.
+// Falls back to a value derived from the existing server secrets; changing the password ends all sessions.
+const sessionSecret =
+  process.env.ADMIN_SESSION_SECRET ||
+  (process.env.SUPABASE_SERVICE_ROLE_KEY
+    ? crypto.createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY).update(`admin-session:${adminPassword}`).digest("hex")
+    : crypto.randomBytes(32).toString("hex"));
 
 let firebaseApiKey = "";
 try {
@@ -126,7 +133,7 @@ const ensurePg = () => {
 
 const fileFor = (key: string) => path.join(DATA_DIR, `${encodeURIComponent(key)}.json`);
 
-const store = {
+const fileOrPgStore = {
   async get(key: string): Promise<any | null> {
     if (usePg()) {
       try {
@@ -202,6 +209,39 @@ const store = {
   },
 };
 
+/* Supabase errors are passed on, so the admin sees "could not publish" instead of a false success. */
+const supabaseStore: typeof fileOrPgStore = {
+  async get(key) {
+    const rows = await supabase(`/rest/v1/cms_content?select=value&key=eq.${encodeURIComponent(key)}`);
+    return rows[0]?.value ?? null;
+  },
+  async set(key, value) {
+    await supabase("/rest/v1/cms_content?on_conflict=key", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({ key, value, updated_at: new Date().toISOString() }),
+    });
+  },
+  async list(prefix) {
+    const rows = await supabase(`/rest/v1/cms_content?select=key&key=like.${encodeURIComponent(prefix)}*&order=key.desc`);
+    return rows.map((r: any) => r.key);
+  },
+  async del(key) {
+    await supabase(`/rest/v1/cms_content?key=eq.${encodeURIComponent(key)}`, { method: "DELETE" });
+  },
+};
+const store = hasSupabase() ? supabaseStore : fileOrPgStore;
+
+/** Express 4 does not catch async errors itself; without this a database error would hang the request. */
+const safe =
+  (fn: (req: Request, res: Response) => Promise<any>) =>
+  (req: Request, res: Response) => {
+    fn(req, res).catch((e) => {
+      console.error("CMS error:", e);
+      res.status(503).json({ error: "The database could not be reached. Please try again." });
+    });
+  };
+
 /* ------------------------------------------------------------------ */
 /* Content model + validation                                          */
 /* ------------------------------------------------------------------ */
@@ -267,10 +307,18 @@ export function registerCmsRoutes(app: Express) {
   }
 
   registerLibraryRoutes(app, requireAdmin);
+  registerSubmissionRoutes(app, requireAdmin);
 
   /* Public content for the website */
   app.get("/api/cms/content", async (_req, res) => {
-    const saved = (await store.get("content")) || {};
+    let saved: any = {};
+    try {
+      saved = (await store.get("content")) || {};
+    } catch (e) {
+      // the website still opens with its original content
+      console.error("CMS content could not be loaded:", e);
+      return res.status(503).json({ error: "Content is temporarily unavailable." });
+    }
     const content = sanitize(saved);
     content.version = Number(saved.version) || 0;
     content.updatedAt = saved.updatedAt || null;
@@ -318,11 +366,11 @@ export function registerCmsRoutes(app: Express) {
   });
 
   app.get("/api/admin/session", requireAdmin, (req, res) => {
-    res.json({ ok: true, email: (req as any).admin.email, storage: usePg() ? "postgresql" : "files" });
+    res.json({ ok: true, email: (req as any).admin.email, storage: hasSupabase() ? "supabase" : usePg() ? "postgresql" : "files" });
   });
 
   /* Save content (creates a backup of the previous version) */
-  app.put("/api/admin/content", requireAdmin, async (req, res) => {
+  app.put("/api/admin/content", requireAdmin, safe(async (req, res) => {
     const raw = JSON.stringify(req.body?.content ?? null);
     if (Buffer.byteLength(raw) > MAX_CONTENT_BYTES) {
       return res.status(413).json({ error: "Content is too large (max 8 MB). Use smaller images." });
@@ -340,14 +388,14 @@ export function registerCmsRoutes(app: Express) {
     next.updatedBy = (req as any).admin.email;
     await store.set("content", next);
     res.json({ ok: true, content: next });
-  });
+  }));
 
-  app.get("/api/admin/backups", requireAdmin, async (_req, res) => {
+  app.get("/api/admin/backups", requireAdmin, safe(async (_req, res) => {
     const keys = await store.list("backup:");
     res.json({ backups: keys.map((k) => ({ id: k.replace("backup:", ""), at: k.replace("backup:", "").replace(/T(\d\d)-(\d\d)-(\d\d)-(\d+)Z/, "T$1:$2:$3.$4Z") })) });
-  });
+  }));
 
-  app.post("/api/admin/backups/restore", requireAdmin, async (req, res) => {
+  app.post("/api/admin/backups/restore", requireAdmin, safe(async (req, res) => {
     const id = String(req.body?.id || "");
     if (!/^[0-9TZ-]+$/.test(id)) return res.status(400).json({ error: "Invalid backup id." });
     const backup = await store.get(`backup:${id}`);
@@ -360,5 +408,5 @@ export function registerCmsRoutes(app: Express) {
     next.updatedBy = (req as any).admin.email;
     await store.set("content", next);
     res.json({ ok: true, content: next });
-  });
+  }));
 }

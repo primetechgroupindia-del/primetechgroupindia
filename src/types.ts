@@ -8,7 +8,7 @@ export type DomainCategory =
   | "Data Science"
   | "Agriculture Engineering"
   | "Biomedical Engineering"
-  | "Mechatronics & Robotics "
+  | "Mechatronics"
   | "Environmental Engineering"
   | "Renewable Energy";
 
@@ -169,20 +169,3 @@ export interface EditorialBoardMember {
   orcid?: string;
   email?: string;
 }
-
-export interface ManuscriptSubmission {
-  manuscriptId: string;
-  title: string;
-  authorName: string;
-  email: string;
-  phone: string;
-  institution: string;
-  country: string;
-  track: JournalTrack;
-  abstract: string;
-  keywords: string;
-  submissionDate: string;
-  status: "Submitted" | "Initial Screening" | "Under Double-Blind Review" | "Revisions Required" | "Accepted & In Proofing" | "Published";
-  turnitinScore?: string;
-}
-

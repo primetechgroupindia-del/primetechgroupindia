@@ -1,4 +1,21 @@
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-700.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-400.css";
+@import "@fontsource/ibm-plex-sans/latin-ext-700.css";
 @import "tailwindcss";
+
+/* One calm scale for the whole site: a single typeface, three weights, small corner radii */
+@theme {
+  --font-sans: "IBM Plex Sans", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 700;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
+}
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -97,169 +114,34 @@
   background: rgba(100, 116, 139, 0.7);
 }
 
-/* =====================================================================
-   3D / MOTION UI LAYER  (visual only – no logic depends on these rules)
-   ===================================================================== */
-
 html {
   scroll-behavior: smooth;
 }
 
-::selection {
-  background: rgba(245, 158, 11, 0.35);
-  color: inherit;
+button:not(:disabled) {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+}
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
-/* Scrollbar upgrade */
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #2563eb, #f59e0b);
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #1d4ed8, #d97706);
-}
-.dark ::-webkit-scrollbar-track {
-  background: #0b1730;
-}
-
-/* Scroll progress bar */
-.fx-progress {
-  background: linear-gradient(90deg, #2563eb, #6366f1 50%, #f59e0b);
-  box-shadow: 0 0 12px rgba(99, 102, 241, 0.6);
-  will-change: transform;
-}
-
-/* Cursor spotlight */
-.fx-cursor-glow {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 520px;
-  height: 520px;
-  border-radius: 9999px;
-  pointer-events: none;
-  z-index: 45;
-  background: radial-gradient(
-    circle at center,
-    rgba(37, 99, 235, 0.09),
-    rgba(245, 158, 11, 0.05) 40%,
-    transparent 68%
-  );
-  transition: opacity 0.4s ease;
-  will-change: transform;
-}
-.fx-cursor-glow-dark {
-  background: radial-gradient(
-    circle at center,
-    rgba(96, 165, 250, 0.14),
-    rgba(245, 158, 11, 0.06) 40%,
-    transparent 68%
-  );
-  mix-blend-mode: screen;
-}
-
-/* Scroll reveal: 3D rise (keyframe has only "from" so it ends at the natural style) */
-.fx-pre {
-  opacity: 0;
-}
-@keyframes fx-rise {
+/* Page switch */
+@keyframes page-enter {
   from {
     opacity: 0;
-    transform: perspective(1000px) translate3d(0, 36px, -60px) rotateX(10deg) scale(0.97);
-    filter: blur(6px);
   }
 }
-.fx-rise {
-  animation: fx-rise 0.85s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+.page-enter {
+  animation: page-enter 0.2s ease-out;
 }
-
-/* Tilting card depth */
-.fx-tilting {
-  box-shadow: 0 24px 48px -16px rgba(11, 37, 69, 0.38), 0 8px 18px -8px rgba(37, 99, 235, 0.25) !important;
-  will-change: transform;
-  position: relative;
-  z-index: 2;
-}
-.dark .fx-tilting {
-  box-shadow: 0 24px 56px -16px rgba(0, 0, 0, 0.7), 0 0 28px -6px rgba(96, 165, 250, 0.25) !important;
-}
-
-/* Hero headline: animated gradient */
-@keyframes fx-gradient-pan {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 100% 50%;
-  }
-}
-#home h1 > span {
-  background-size: 220% 100%;
-  animation: fx-gradient-pan 6s ease-in-out infinite alternate;
-}
-
-/* Hero logo float */
-@keyframes fx-float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-10px) rotate(1.5deg);
-  }
-}
-.fx-float {
-  animation: fx-float 5s ease-in-out infinite;
-  filter: drop-shadow(0 16px 24px rgba(11, 37, 69, 0.25));
-}
-
-/* Button polish across the page */
-main button:not(:disabled) {
-  transition-property: transform, box-shadow, background-color, border-color, color, opacity;
-  transition-duration: 0.25s;
-}
-main button:not(:disabled):hover {
-  box-shadow: 0 10px 22px -10px rgba(37, 99, 235, 0.45);
-}
-main button:not(:disabled):active {
-  transform: scale(0.97);
-}
-
-/* Section headings: subtle depth */
-main section h2 {
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 30px rgba(37, 99, 235, 0.12);
-}
-.dark main section h2 {
-  text-shadow: 0 10px 30px rgba(96, 165, 250, 0.2);
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .fx-float,
-  #home h1 > span {
-    animation: none;
-  }
-  .fx-rise {
-    animation: none;
-  }
-  .fx-pre {
-    opacity: 1;
-  }
-}
-
-/* Page switch animation (each menu item opens its own page) */
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: perspective(1200px) translate3d(0, 24px, -40px) rotateX(3deg);
-  }
-}
-.page-enter {
-  animation: page-enter 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-}
-@media (prefers-reduced-motion: reduce) {
   .page-enter {
     animation: none;
   }

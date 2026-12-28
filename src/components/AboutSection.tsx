@@ -38,18 +38,15 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   return (
     <section
       id="about"
-      className={`py-20 transition-colors ${
+      className={`pt-6 pb-14 transition-colors ${
         darkMode ? "bg-slate-900 text-slate-100" : "bg-[#F8FAFC] text-slate-800"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#0B1E3B] dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 px-3.5 py-1 rounded-full">
-            Who We Are
-          </span>
+        <div className="max-w-3xl mb-10 space-y-3">
           <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-[#0B1E3B] dark:text-white">
-            About <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-indigo-900 dark:from-blue-400 dark:to-indigo-300">Prime Tech Group</span>
+            About <span className="text-blue-700 dark:text-blue-300">Prime Tech Group</span>
           </h2>
           <p className="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed font-medium">
             A multidisciplinary organization driven by a passion for technical excellence,
@@ -161,7 +158,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
             {CORE_PILLARS.map((pillar, idx) => (
               <div
                 key={idx}
-                className={`p-5 rounded-2xl border transition-all duration-300 glass-panel flex flex-col justify-between hover:-translate-y-1 ${
+                className={`p-5 rounded-2xl border transition-all duration-300 glass-panel flex flex-col justify-between ${
                   darkMode
                     ? "bg-slate-900/70 border-slate-800/90 hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/5"
                     : "bg-white border-slate-200/90 hover:border-blue-300 hover:shadow-md shadow-2xs"
@@ -172,11 +169,11 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     <Zap className="w-5 h-5 text-amber-500" />
                   </div>
                   <h4 className="font-extrabold text-sm mb-1.5 text-[#0B1E3B] dark:text-white">{pillar.title}</h4>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                     {pillar.desc}
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800/60 text-[11px] font-bold text-blue-700 dark:text-blue-400 flex items-center space-x-1">
+                <div className="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800/60 text-xs font-bold text-blue-700 dark:text-blue-400 flex items-center space-x-1">
                   <span>Explore Division</span>
                   <span>→</span>
                 </div>

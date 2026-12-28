@@ -26,7 +26,7 @@ export const AnnouncementBar: React.FC = () => {
   return createPortal(
     <div
       data-cms-ui
-      className={`fixed top-[104px] left-1/2 -translate-x-1/2 z-[44] max-w-[92vw] flex items-center gap-3 rounded-full px-4 py-2 shadow-xl text-xs sm:text-sm font-semibold ${TONES[a.tone] || TONES.info}`}
+      className={`fixed top-[76px] md:top-[108px] left-1/2 -translate-x-1/2 z-[44] max-w-[92vw] flex items-center gap-3 rounded-full px-4 py-2 shadow-xl text-xs sm:text-sm font-semibold ${TONES[a.tone] || TONES.info}`}
     >
       <Megaphone className="w-4 h-4 shrink-0" />
       <span className="truncate sm:whitespace-normal">{a.text}</span>

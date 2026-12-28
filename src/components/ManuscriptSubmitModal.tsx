@@ -11,21 +11,20 @@ import {
   ArrowRight,
   BookOpen,
 } from "lucide-react";
-import { JournalTrack, ManuscriptSubmission } from "../types";
+import { JournalTrack } from "../types";
+import { sendSubmission, uploadManuscript } from "../lib/submit";
 import { JOURNAL_TRACKS } from "../data/journalData";
 
 interface ManuscriptSubmitModalProps {
   isOpen: boolean;
   onClose: () => void;
   darkMode: boolean;
-  onSubmissionSuccess?: (submission: ManuscriptSubmission) => void;
 }
 
 export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
   isOpen,
   onClose,
   darkMode,
-  onSubmissionSuccess,
 }) => {
   const [formData, setFormData] = useState({
     title: "",
@@ -42,20 +41,25 @@ export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
     ethicsAgreed: false,
   });
 
-  const [fileName, setFileName] = useState<string>("");
+  const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [submittedData, setSubmittedData] = useState<ManuscriptSubmission | null>(null);
+  const [submitted, setSubmitted] = useState<{ id: string; email: string } | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
 
   if (!isOpen) return null;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setFileName(e.target.files[0].name);
+    const chosen = e.target.files?.[0];
+    if (!chosen) return;
+    if (chosen.size > 25 * 1024 * 1024) {
+      setErrorMsg("The file must be under 25 MB.");
+      return;
     }
+    setErrorMsg("");
+    setFile(chosen);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title || !formData.authorName || !formData.email || !formData.abstract) {
       setErrorMsg("Please fill in all mandatory fields (Title, Author, Email, Abstract).");
@@ -66,42 +70,35 @@ export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
       return;
     }
 
+    if (!file) {
+      setErrorMsg("Please attach your manuscript as a PDF or Word file.");
+      return;
+    }
+
     setSubmitting(true);
     setErrorMsg("");
-
-    setTimeout(() => {
-      const generatedId = `PJSEI-V1I1-MS-${Math.floor(100 + Math.random() * 900)}`;
-      const submission: ManuscriptSubmission = {
-        manuscriptId: generatedId,
-        title: formData.title,
-        authorName: formData.authorName,
-        email: formData.email,
-        phone: formData.phone,
-        institution: formData.institution,
-        country: formData.country,
-        track: formData.track,
-        abstract: formData.abstract,
-        keywords: formData.keywords,
-        submissionDate: new Date().toLocaleDateString("en-US", {
-          month: "long",
-          day: "numeric",
-          year: "numeric",
-        }),
-        status: "Initial Screening",
-        turnitinScore: "Pending Desk Scan (<10%)",
-      };
-
-      setSubmittedData(submission);
+    try {
+      const uploaded = await uploadManuscript(file);
+      const { title, authorName, email, phone, track, abstract, institution, country, coAuthors, keywords } = formData;
+      const { ticketId } = await sendSubmission("Manuscript", {
+        name: authorName,
+        email,
+        phone,
+        service: track,
+        message: abstract,
+        details: { title, institution, country, coAuthors, keywords },
+        ...uploaded,
+      });
+      setSubmitted({ id: ticketId, email });
+    } catch (err: any) {
+      setErrorMsg(err.message);
+    } finally {
       setSubmitting(false);
-
-      if (onSubmissionSuccess) {
-        onSubmissionSuccess(submission);
-      }
-    }, 1200);
+    }
   };
 
   const handleResetAndClose = () => {
-    setSubmittedData(null);
+    setSubmitted(null);
     setFormData({
       title: "",
       authorName: "",
@@ -116,7 +113,7 @@ export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
       originalityAgreed: false,
       ethicsAgreed: false,
     });
-    setFileName("");
+    setFile(null);
     onClose();
   };
 
@@ -132,7 +129,7 @@ export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b pb-4 mb-6 dark:border-slate-800">
           <div className="space-y-1">
-            <span className="text-[11px] font-black uppercase tracking-wider text-blue-600 dark:text-amber-400">
+            <span className="text-xs font-black uppercase tracking-wider text-blue-600 dark:text-amber-400">
               PJSEI Journal • Volume 1, Issue 1 (Inaugural Issue) Submissions
             </span>
             <h2 className="text-xl sm:text-2xl font-black text-[#0B1E3B] dark:text-white">
@@ -151,7 +148,7 @@ export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
         </div>
 
         {/* Success View */}
-        {submittedData ? (
+        {submitted ? (
           <div className="space-y-6 py-4 text-center">
             <div className="w-16 h-16 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="w-10 h-10" />
@@ -159,7 +156,7 @@ export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
 
             <div className="space-y-2">
               <h3 className="text-2xl font-black text-[#0B1E3B] dark:text-white">
-                Manuscript Received Successfully!
+                We have received your manuscript
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 max-w-lg mx-auto">
                 Your paper has been queued for desk screening by the Editorial Desk of{" "}
@@ -174,14 +171,13 @@ export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
               }`}
             >
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
-                Official Tracking ID
+                Your tracking ID
               </span>
               <p className="text-2xl font-mono font-black text-blue-600 dark:text-amber-400">
-                {submittedData.manuscriptId}
+                {submitted.id}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                A formal submission confirmation receipt and reviewer tracking link has been registered for{" "}
-                <strong>{submittedData.email}</strong>.
+                Please save this ID. You can check the status with it on the Journal page. We will write to <strong>{submitted.email}</strong>.
               </p>
             </div>
 
@@ -216,7 +212,7 @@ export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
               onClick={handleResetAndClose}
               className="py-3 px-8 rounded-2xl bg-[#0B1E3B] hover:bg-blue-900 text-white font-black text-sm shadow-md transition"
             >
-              Close & View Journal Archive
+              Done
             </button>
           </div>
         ) : (
@@ -372,10 +368,10 @@ export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
               />
             </div>
 
-            {/* File Upload Simulator */}
+            {/* File upload */}
             <div className="space-y-1">
               <label className="font-bold text-slate-700 dark:text-slate-300 block">
-                Upload Manuscript Document (.DOCX / .PDF)
+                Manuscript file (Word or PDF) <span className="text-red-500">*</span>
               </label>
               <div className="border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer hover:border-blue-500 transition dark:border-slate-700 relative">
                 <input
@@ -386,9 +382,9 @@ export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
                 />
                 <Upload className="w-6 h-6 mx-auto text-blue-600 dark:text-blue-400 mb-1" />
                 <p className="font-bold text-[#0B1E3B] dark:text-white">
-                  {fileName ? `Selected File: ${fileName}` : "Click or drag your manuscript file here"}
+                  {file ? `Selected file: ${file.name}` : "Click or drag your manuscript file here"}
                 </p>
-                <p className="text-[11px] text-slate-400">Supports .DOCX or .PDF up to 25MB (Blind review copy)</p>
+                <p className="text-xs text-slate-400">Supports .DOCX or .PDF up to 25MB (Blind review copy)</p>
               </div>
             </div>
 
@@ -402,7 +398,7 @@ export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
                   onChange={(e) => setFormData({ ...formData, originalityAgreed: e.target.checked })}
                   className="mt-0.5 rounded text-blue-600 focus:ring-blue-500"
                 />
-                <span className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                <span className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
                   <strong>Originality Declaration:</strong> I certify that this manuscript represents original research, is not under evaluation by any other journal or conference, and contains under 10% similarity on Turnitin/iThenticate.
                 </span>
               </label>
@@ -415,7 +411,7 @@ export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
                   onChange={(e) => setFormData({ ...formData, ethicsAgreed: e.target.checked })}
                   className="mt-0.5 rounded text-blue-600 focus:ring-blue-500"
                 />
-                <span className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                <span className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
                   <strong>Publication Ethics (COPE):</strong> All co-authors have reviewed and approved the paper submission. If accepted, the paper will be published Open Access under Creative Commons Attribution (CC BY 4.0).
                 </span>
               </label>
@@ -429,7 +425,7 @@ export const ManuscriptSubmitModal: React.FC<ManuscriptSubmitModalProps> = ({
                 className="w-full py-3 px-6 rounded-2xl bg-[#0B1E3B] hover:bg-blue-900 text-white font-black text-sm flex items-center justify-center space-x-2 shadow-lg transition"
               >
                 <Send className="w-4 h-4 text-amber-400" />
-                <span>{submitting ? "Transmitting to Editorial Desk..." : "Submit Manuscript for Double-Blind Review"}</span>
+                <span>{submitting ? "Uploading your manuscript…" : "Submit manuscript"}</span>
               </button>
             </div>
           </form>

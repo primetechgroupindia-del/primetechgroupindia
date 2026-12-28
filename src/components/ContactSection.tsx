@@ -13,6 +13,8 @@ import {
   Navigation,
 } from "lucide-react";
 import { COMPANY_INFO } from "../data/companyData";
+import { sendSubmission } from "../lib/submit";
+import { FormError } from "./FormError";
 
 export const GoogleGLogo: React.FC<{ size?: number }> = ({ size = 20 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -48,34 +50,23 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
     name: "",
     email: "",
     phone: "",
-    service: prefillService || "IoT Development",
+    service: prefillService || "IoT Development & Prototype",
     message: "",
   });
 
-  const [submitted, setSubmitted] = useState(false);
   const [ticketId, setTicketId] = useState("");
-  const [dispatchedTo, setDispatchedTo] = useState("primeiot.innovation@gmail.com");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.service) return;
-
     setLoading(true);
-
+    setError("");
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-      const data = await res.json();
-      setTicketId(data.ticketId || `PTG-${Math.floor(100000 + Math.random() * 900000)}`);
-      setDispatchedTo(data.dispatchedTo || "primeiot.innovation@gmail.com");
-      setSubmitted(true);
-    } catch (err) {
-      setTicketId(`PTG-${Math.floor(100000 + Math.random() * 900000)}`);
-      setSubmitted(true);
+      const { ticketId } = await sendSubmission("Inquiry", formData);
+      setTicketId(ticketId);
+    } catch (err: any) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
@@ -92,22 +83,22 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
     "General Inquiry",
   ];
 
+  // A request coming from another page (project, service, estimate) is not in the standard list
+  const serviceOptions = servicesList.includes(formData.service) ? servicesList : [formData.service, ...servicesList];
+
   return (
     <section
       id="contact"
-      className={`py-20 transition-colors ${
-        darkMode ? "bg-slate-950 text-white" : "bg-slate-100 text-slate-900"
+      className={`pt-6 pb-14 transition-colors ${
+        darkMode ? "bg-slate-950 text-white" : "bg-[#F8FAFC] text-slate-900"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <span className="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-widest text-[#0B1E3B] dark:text-slate-300 bg-blue-50 dark:bg-slate-800 border border-blue-200/80 dark:border-slate-700 px-3.5 py-1 rounded-full">
-            <span>Direct Communication Channel</span>
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-[#0B1E3B] dark:text-white">
-            Contact <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-indigo-800 to-[#0B1E3B] dark:from-blue-400 dark:via-blue-300 dark:to-indigo-300">Prime Tech Group</span>
-          </h2>
+        <div className="max-w-3xl mb-10 space-y-3">
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[#0B1E3B] dark:text-white">
+            Contact <span className="text-blue-700 dark:text-blue-300">Prime Tech Group</span>
+          </h1>
           <p className="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed font-medium">
             Have a project requirement, book submission, patent inquiry, or research proposal? Connect with our engineering and legal teams.
           </p>
@@ -115,7 +106,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Contact Info & Office Addresses Bento Column */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="lg:col-span-5 space-y-6 order-2 lg:order-1">
             <div
               className={`p-6 sm:p-8 rounded-3xl border transition-all duration-300 glass-panel space-y-6 ${
                 darkMode ? "bg-slate-900/80 border-slate-800" : "bg-white border-slate-200/90 shadow-2xs"
@@ -143,7 +134,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <a
                       href="tel:7218974101"
-                      className={`p-3 rounded-2xl border transition flex items-center space-x-3 hover:scale-[1.02] ${
+                      className={`p-3 rounded-2xl border transition flex items-center space-x-3 ${
                         darkMode ? "bg-slate-900/90 border-slate-700 hover:border-blue-500" : "bg-slate-50 border-slate-200 hover:border-blue-500 shadow-2xs"
                       }`}
                     >
@@ -158,7 +149,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
                     <a
                       href="tel:8007765017"
-                      className={`p-3 rounded-2xl border transition flex items-center space-x-3 hover:scale-[1.02] ${
+                      className={`p-3 rounded-2xl border transition flex items-center space-x-3 ${
                         darkMode ? "bg-slate-900/90 border-slate-700 hover:border-amber-500" : "bg-slate-50 border-slate-200 hover:border-amber-500 shadow-2xs"
                       }`}
                     >
@@ -174,7 +165,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
                   <a
                     href="mailto:primeiot.innovation@gmail.com"
-                    className={`p-3 rounded-2xl border transition flex items-center space-x-3 hover:scale-[1.02] ${
+                    className={`p-3 rounded-2xl border transition flex items-center space-x-3 ${
                       darkMode ? "bg-slate-900/90 border-slate-700 hover:border-emerald-500" : "bg-slate-50 border-slate-200 hover:border-emerald-500 shadow-2xs"
                     }`}
                   >
@@ -198,7 +189,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-3 rounded-xl shadow-2xs transition flex items-center justify-center space-x-2"
                 >
                   <MessageSquare className="w-4 h-4" />
-                  <span>Chat Immediately on WhatsApp</span>
+                  <span>Chat on WhatsApp</span>
                 </a>
               </div>
             </div>
@@ -214,9 +205,9 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   <GoogleGLogo size={18} />
                   <div>
                     <h4 className="font-extrabold text-xs text-[#0B1E3B] dark:text-white">
-                      Google Maps Verified Location
+                      Find us on Google Maps
                     </h4>
-                    <p className="text-[10px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Kalyan (West), Maharashtra • 19.2423° N, 73.1245° E
                     </p>
                   </div>
@@ -226,7 +217,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   href={COMPANY_INFO.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                  className="inline-flex items-center space-x-1 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"
                 >
                   <span>Open Full Map</span>
                   <ExternalLink className="w-3 h-3" />
@@ -274,7 +265,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
           </div>
 
           {/* Contact Form */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 order-1 lg:order-2">
             <div
               className={`p-6 sm:p-8 rounded-3xl border shadow-2xs ${
                 darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200/90"
@@ -282,44 +273,25 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
             >
               <h3 className="text-2xl font-black mb-2 text-[#0B1E3B] dark:text-white">Send an Inquiry</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
-                Fill out the form below. A specialized technical or publishing manager will get in touch with you within 24 hours.
+                Fill out the form below. Our team will get back to you.
               </p>
 
-              {submitted ? (
-                <div className="p-6 rounded-2xl bg-[#0B1E3B] border border-blue-900 text-slate-200 space-y-4 text-center">
-                  <CheckCircle className="w-12 h-12 text-amber-400 mx-auto" />
-                  <h4 className="font-extrabold text-xl text-white">Inquiry Submitted & Dispatched to Admin!</h4>
-                  <p className="text-xs text-slate-300">
-                    Your reference ticket ID is <span className="font-mono font-bold text-amber-300">{ticketId}</span>.
+              {ticketId ? (
+                <div role="status" className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-100 space-y-3">
+                  <CheckCircle className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
+                  <h4 className="font-bold text-lg">We have received your inquiry</h4>
+                  <p className="text-sm">
+                    Your reference number is <strong className="font-mono">{ticketId}</strong>. Please keep it for any follow-up. We will reply to {formData.email}.
                   </p>
-                  
-                  <div className="p-4 rounded-xl bg-[#071326] border border-blue-950 text-xs text-left space-y-2 text-slate-300">
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Target Admin Email:</span>
-                      <span className="font-mono font-bold text-white">{dispatchedTo}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Sender Email:</span>
-                      <span className="font-semibold text-slate-200">{formData.email}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Service Category:</span>
-                      <span className="font-semibold text-slate-200">{formData.service}</span>
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-slate-300">
-                    A technical specialist has been notified at <strong className="text-amber-300 font-mono">primeiot.innovation@gmail.com</strong> and will follow up with you within 24 hours.
-                  </p>
-
                   <button
+                    type="button"
                     onClick={() => {
-                      setSubmitted(false);
-                      setFormData({ name: "", email: "", phone: "", service: "IoT Development", message: "" });
+                      setTicketId("");
+                      setFormData({ name: "", email: "", phone: "", service: servicesList[0], message: "" });
                     }}
-                    className="text-xs font-bold text-amber-300 hover:text-white underline pt-2 block mx-auto transition"
+                    className="text-sm font-bold underline underline-offset-2"
                   >
-                    Submit Another Inquiry
+                    Send another inquiry
                   </button>
                 </div>
               ) : (
@@ -385,7 +357,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                             : "bg-slate-50 border border-slate-200 focus:border-blue-600 focus:bg-white text-slate-900"
                         }`}
                       >
-                        {servicesList.map((s, i) => (
+                        {serviceOptions.map((s, i) => (
                           <option key={i} value={s}>
                             {s}
                           </option>
@@ -409,13 +381,15 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     ></textarea>
                   </div>
 
+                  <FormError message={error} />
+
                   <button
                     type="submit"
                     disabled={loading}
                     className="w-full bg-[#0B1E3B] hover:bg-blue-900 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-2xs transition flex items-center justify-center space-x-2"
                   >
                     <Send className="w-4 h-4 text-amber-400" />
-                    <span>{loading ? "Submitting Inquiry..." : "Submit Inquiry to Prime Tech Team"}</span>
+                    <span>{loading ? "Sending…" : "Send inquiry"}</span>
                   </button>
                 </form>
               )}

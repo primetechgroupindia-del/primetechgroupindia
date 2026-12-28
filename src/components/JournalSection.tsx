@@ -34,7 +34,9 @@ import {
   PEER_REVIEW_STAGES,
   AUTHOR_GUIDELINES_CHECKLIST,
 } from "../data/journalData";
-import { JournalPaper, JournalTrack, ManuscriptSubmission, EditorialBoardMember } from "../types";
+import { JournalPaper, JournalTrack, EditorialBoardMember } from "../types";
+import { sendSubmission } from "../lib/submit";
+import { FormError } from "./FormError";
 import { JournalPaperModal } from "./JournalPaperModal";
 import { ManuscriptSubmitModal } from "./ManuscriptSubmitModal";
 
@@ -52,19 +54,18 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedPaper, setSelectedPaper] = useState<JournalPaper | null>(null);
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
-  const [templateDownloaded, setTemplateDownloaded] = useState<string | null>(null);
-
-  // User submitted manuscripts state in session
-  const [userSubmissions, setUserSubmissions] = useState<ManuscriptSubmission[]>([]);
 
   // Tracker state
   const [trackerInput, setTrackerInput] = useState("");
-  const [trackedStatus, setTrackedStatus] = useState<ManuscriptSubmission | null>(null);
-  const [trackerNotFound, setTrackerNotFound] = useState(false);
+  const [tracked, setTracked] = useState<{ id: string; track: string; status: string; submittedAt: string } | null>(null);
+  const [trackerError, setTrackerError] = useState("");
+  const [tracking, setTracking] = useState(false);
 
   // Reviewer Application Modal state
   const [isReviewerModalOpen, setIsReviewerModalOpen] = useState(false);
   const [reviewerApplied, setReviewerApplied] = useState(false);
+  const [reviewerSending, setReviewerSending] = useState(false);
+  const [reviewerError, setReviewerError] = useState("");
   const [reviewerForm, setReviewerForm] = useState({
     name: "",
     designation: "",
@@ -86,62 +87,39 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
     return matchesTrack && matchesSearch;
   });
 
-  const handleDownloadTemplate = (type: "DOCX" | "LaTeX") => {
-    setTemplateDownloaded(type);
-    setTimeout(() => setTemplateDownloaded(null), 3500);
-  };
-
-  const handleTrackSearch = (e: React.FormEvent) => {
+  const handleTrackSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    const query = trackerInput.trim().toUpperCase();
-    if (!query) return;
-
-    // Check if matches user submissions
-    const matched = userSubmissions.find((s) => s.manuscriptId.toUpperCase() === query);
-    if (matched) {
-      setTrackedStatus(matched);
-      setTrackerNotFound(false);
-      return;
-    }
-
-    // If matches any inaugural format
-    if (query.startsWith("PJSEI-") || query.startsWith("V1I1") || query.includes("MS-")) {
-      setTrackedStatus({
-        manuscriptId: query,
-        title: "Submitted Research Manuscript (Inaugural Issue Screening)",
-        authorName: "Corresponding Author",
-        email: "author@institution.edu",
-        institution: "Academic / Research Institution",
-        country: "India",
-        track: "Artificial Intelligence & Data Science",
-        abstract: "Manuscript currently undergoing desk editorial originality check and double-blind reviewer assignment.",
-        keywords: "Research, Science, Engineering",
-        submissionDate: new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
-        status: "Initial Screening",
-        turnitinScore: "Under Turnitin Desk Audit (<10% Required)",
-      });
-      setTrackerNotFound(false);
-    } else {
-      setTrackedStatus(null);
-      setTrackerNotFound(true);
+    const id = trackerInput.trim();
+    if (!id) return;
+    setTracking(true);
+    setTracked(null);
+    setTrackerError("");
+    try {
+      const res = await fetch(`/api/manuscripts/${encodeURIComponent(id)}`);
+      const data = await res.json().catch(() => null);
+      if (res.ok && data) setTracked(data);
+      else setTrackerError(data?.error || "Tracking is not available right now. Please try again shortly.");
+    } catch {
+      setTrackerError("Please check your internet connection and try again.");
+    } finally {
+      setTracking(false);
     }
   };
 
-  const handleReviewerSubmit = (e: React.FormEvent) => {
+  const handleReviewerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setReviewerApplied(true);
-    setTimeout(() => {
-      setReviewerApplied(false);
-      setIsReviewerModalOpen(false);
-      setReviewerForm({
-        name: "",
-        designation: "",
-        institution: "",
-        email: "",
-        domain: "Artificial Intelligence & Data Science",
-        orcid: "",
-      });
-    }, 2500);
+    setReviewerSending(true);
+    setReviewerError("");
+    try {
+      const { name, email, domain, institution, orcid } = reviewerForm;
+      await sendSubmission("Reviewer Application", { name, email, service: domain, details: { institution, orcid } });
+      setReviewerApplied(true);
+      setReviewerForm({ name: "", designation: "", institution: "", email: "", domain: "Artificial Intelligence & Data Science", orcid: "" });
+    } catch (err: any) {
+      setReviewerError(err.message);
+    } finally {
+      setReviewerSending(false);
+    }
   };
 
   // Group Editorial Board
@@ -153,13 +131,13 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
   return (
     <section
       id="pjsei-journal"
-      className={`py-16 sm:py-24 border-t transition-colors duration-300 relative ${
+      className={`pt-6 pb-14 transition-colors duration-300 relative ${
         darkMode ? "bg-slate-950 text-slate-100 border-slate-800" : "bg-[#F8FAFC] text-slate-800 border-slate-200"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Section Header & Official Journal Masthead */}
-        <div className="text-center max-w-4xl mx-auto space-y-4">
+        <div className="max-w-4xl space-y-4">
           <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full text-xs font-bold border shadow-2xs bg-blue-50 text-blue-800 border-blue-200 dark:bg-slate-900 dark:text-blue-300 dark:border-slate-800">
             <BookOpen className="w-3.5 h-3.5 text-blue-600 dark:text-amber-400" />
             <span className="font-extrabold uppercase tracking-wider">Official Academic Research Journal</span>
@@ -167,18 +145,18 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
             <span className="text-emerald-700 dark:text-emerald-400 font-extrabold">Volume 1, Issue 1 (Inaugural Issue)</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#0B1E3B] dark:text-white leading-[1.2]">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#0B1E3B] dark:text-white leading-[1.2]">
             Prime Journal of Science, Engineering & Innovation{" "}
-            <span className="text-blue-600 dark:text-amber-400 font-mono">(PJSEI)</span>
-          </h2>
+            <span className="text-blue-600 dark:text-amber-400 ">(PJSEI)</span>
+          </h1>
 
-          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-3xl mx-auto leading-relaxed">
+          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed">
             {JOURNAL_METADATA.tagline}. Published by Prime Tech Group. An authentic platform dedicated to original research,
             innovative engineering designs, and multidisciplinary scientific breakthroughs.
           </p>
 
           {/* Journal Identifiers Badges Bar */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 pt-2 text-xs">
             <span className="px-3 py-1 rounded-xl font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
               <strong className="text-slate-400">Current Issue:</strong> {JOURNAL_METADATA.currentIssue.issue}
             </span>
@@ -201,8 +179,8 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
         <div
           className={`p-6 sm:p-8 rounded-3xl border shadow-md relative overflow-hidden ${
             darkMode
-              ? "bg-gradient-to-r from-blue-950/70 via-slate-900 to-slate-950 border-blue-900/60"
-              : "bg-gradient-to-r from-[#0B1E3B] via-blue-900 to-indigo-950 text-white border-blue-950"
+              ? "bg-[#0B1E3B] border-blue-900/60"
+              : "bg-[#0B1E3B] text-white border-blue-950"
           }`}
         >
           <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
@@ -220,13 +198,13 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
               </p>
               <div className="flex flex-wrap gap-4 text-xs text-blue-200 pt-1">
                 <span>
-                  📅 <strong>Submission Status:</strong> {JOURNAL_METADATA.callForPapers.manuscriptDeadline}
+                  <strong>Submission Status:</strong> {JOURNAL_METADATA.callForPapers.manuscriptDeadline}
                 </span>
                 <span>
-                  ⚡ <strong>Initial Decision:</strong> {JOURNAL_METADATA.callForPapers.firstDecision}
+                  <strong>Initial Decision:</strong> {JOURNAL_METADATA.callForPapers.firstDecision}
                 </span>
                 <span>
-                  📜 <strong>Peer Review:</strong> Double-Blind Review
+                  <strong>Peer Review:</strong> Double-Blind Review
                 </span>
               </div>
             </div>
@@ -240,13 +218,14 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                 <span>Submit Manuscript for Issue 1</span>
               </button>
 
-              <button
-                onClick={() => handleDownloadTemplate("DOCX")}
+              <a
+                href="/templates/PJSEI-Paper-Template.docx"
+                download
                 className="w-full sm:w-auto py-3.5 px-5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm flex items-center justify-center space-x-2 transition cursor-pointer"
               >
                 <Download className="w-4 h-4 text-amber-400" />
-                <span>{templateDownloaded === "DOCX" ? "Template Downloaded!" : "Paper Template (.DOCX)"}</span>
-              </button>
+                <span>Paper Template (.DOCX)</span>
+              </a>
             </div>
           </div>
         </div>
@@ -262,13 +241,13 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                   : "bg-white border-slate-200 hover:border-blue-300 shadow-2xs"
               }`}
             >
-              <div className="text-lg sm:text-xl font-black text-[#0B1E3B] dark:text-amber-400 font-mono">
+              <div className="text-lg sm:text-xl font-black text-[#0B1E3B] dark:text-amber-400 ">
                 {m.value}
               </div>
               <div className="text-xs font-extrabold text-slate-800 dark:text-slate-200 pt-0.5">
                 {m.label}
               </div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {m.sub}
               </div>
             </div>
@@ -359,13 +338,14 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                     <Send className="w-4 h-4 text-amber-400" />
                     <span>Submit Paper for Issue 1</span>
                   </button>
-                  <button
-                    onClick={() => handleDownloadTemplate("DOCX")}
+                  <a
+                    href="/templates/PJSEI-Paper-Template.docx"
+                    download
                     className="py-3 px-5 rounded-2xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center space-x-1.5 transition"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Download Paper Template</span>
-                  </button>
+                  </a>
                 </div>
               </div>
 
@@ -401,14 +381,14 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                             {track.label}
                           </h5>
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                           {track.description}
                         </p>
                       </div>
 
                       <button
                         onClick={() => setIsSubmitModalOpen(true)}
-                        className="text-[11px] font-extrabold text-blue-600 dark:text-amber-400 hover:underline flex items-center space-x-1 pt-1"
+                        className="text-xs font-extrabold text-blue-600 dark:text-amber-400 hover:underline flex items-center space-x-1 pt-1"
                       >
                         <span>Submit to this Track</span>
                         <ArrowRight className="w-3 h-3" />
@@ -424,7 +404,7 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                   <Award className="w-4 h-4 text-amber-500" />
                   <span>Founding Author Privileges for Volume 1, Issue 1:</span>
                 </h5>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-600 dark:text-slate-300">
                   <div className="flex items-start space-x-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5" />
                     <span><strong>14–21 Days Review:</strong> Fast-track double-blind review process.</span>
@@ -441,54 +421,6 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
               </div>
             </div>
 
-            {/* If user has submitted papers in this session */}
-            {userSubmissions.length > 0 && (
-              <div className="space-y-4">
-                <h4 className="text-base font-black text-[#0B1E3B] dark:text-white flex items-center space-x-2">
-                  <Inbox className="w-4 h-4 text-emerald-500" />
-                  <span>My Submitted Manuscripts for Volume 1, Issue 1 ({userSubmissions.length})</span>
-                </h4>
-                <div className="space-y-3">
-                  {userSubmissions.map((sub) => (
-                    <div
-                      key={sub.manuscriptId}
-                      className={`p-5 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
-                        darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
-                      }`}
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center space-x-2">
-                          <span className="font-mono text-xs font-black text-blue-600 dark:text-amber-400">
-                            {sub.manuscriptId}
-                          </span>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                            {sub.status}
-                          </span>
-                        </div>
-                        <h5 className="font-extrabold text-sm text-[#0B1E3B] dark:text-white">
-                          {sub.title}
-                        </h5>
-                        <p className="text-xs text-slate-500">
-                          {sub.authorName} • {sub.track} • Submitted on {sub.submissionDate}
-                        </p>
-                      </div>
-
-                      <button
-                        onClick={() => {
-                          setTrackedStatus(sub);
-                          setTrackerInput(sub.manuscriptId);
-                          setActiveTab("tracker");
-                        }}
-                        className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1.5 transition flex-shrink-0"
-                      >
-                        <span>View Status & Milestones</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         )}
 
@@ -506,7 +438,7 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                   <Building className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-blue-600 dark:text-amber-400">
+                  <span className="text-xs font-black uppercase tracking-wider text-blue-600 dark:text-amber-400">
                     Publisher & Governing Patron
                   </span>
                   <h3 className="text-xl font-black text-[#0B1E3B] dark:text-white">
@@ -520,19 +452,19 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Editorial Desk Email</span>
-                  <span className="font-bold text-blue-600 dark:text-amber-400 font-mono">
+                  <span className="text-xs uppercase font-bold text-slate-400 block">Editorial Desk Email</span>
+                  <span className="font-bold text-blue-600 dark:text-amber-400 ">
                     {JOURNAL_METADATA.editorialSecretariat.email}
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Review Protocol</span>
+                  <span className="text-xs uppercase font-bold text-slate-400 block">Review Protocol</span>
                   <span className="font-bold text-slate-800 dark:text-slate-200">
                     Double-Blind Independent Peer Review
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Editorial Governance</span>
+                  <span className="text-xs uppercase font-bold text-slate-400 block">Editorial Governance</span>
                   <span className="font-bold text-slate-800 dark:text-slate-200">
                     COPE Ethical Publishing Standards
                   </span>
@@ -584,7 +516,7 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                     <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                     <span>Eligibility Requirements</span>
                   </h5>
-                  <p className="text-slate-500 text-[11px] leading-relaxed">
+                  <p className="text-slate-500 text-xs leading-relaxed">
                     Ph.D. or Master's with significant research publications in Scopus / IEEE / UGC-CARE recognized journals or active patents.
                   </p>
                 </div>
@@ -598,7 +530,7 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                     <ShieldCheck className="w-4 h-4 text-blue-500" />
                     <span>Editorial Responsibilities</span>
                   </h5>
-                  <p className="text-slate-500 text-[11px] leading-relaxed">
+                  <p className="text-slate-500 text-xs leading-relaxed">
                     Conduct unbiased double-blind peer reviews (1-2 manuscripts per quarter) within your specific technical domain.
                   </p>
                 </div>
@@ -612,7 +544,7 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                     <Award className="w-4 h-4 text-amber-500" />
                     <span>Editorial Privileges</span>
                   </h5>
-                  <p className="text-slate-500 text-[11px] leading-relaxed">
+                  <p className="text-slate-500 text-xs leading-relaxed">
                     Official Appointment Certificate, listing on PJSEI journal masthead, and special publication fee waivers.
                   </p>
                 </div>
@@ -633,7 +565,7 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                         darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
                       }`}
                     >
-                      <span className="text-[10px] font-black uppercase text-blue-600 dark:text-amber-400">
+                      <span className="text-xs font-black uppercase text-blue-600 dark:text-amber-400">
                         {member.role}
                       </span>
                       <h5 className="font-black text-sm text-[#0B1E3B] dark:text-white">{member.name}</h5>
@@ -669,10 +601,10 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-black text-blue-600 dark:text-amber-400 font-mono">
+                      <span className="text-xs font-black text-blue-600 dark:text-amber-400 ">
                         Stage {st.step}
                       </span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-extrabold">
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-extrabold">
                         {st.duration}
                       </span>
                     </div>
@@ -681,7 +613,7 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                       {st.title}
                     </h5>
 
-                    <p className="text-[11px] text-slate-500 leading-relaxed">{st.desc}</p>
+                    <p className="text-xs text-slate-500 leading-relaxed">{st.desc}</p>
                   </div>
                 ))}
               </div>
@@ -727,37 +659,39 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                 <span>Open Access & Inaugural Issue Publication Support</span>
               </h4>
 
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 As a Gold Open Access journal, PJSEI provides immediate, unrestricted online access to all published
                 articles under CC BY 4.0. There is <strong>no submission fee</strong> to submit a paper.
               </p>
 
               <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs space-y-1 text-emerald-900 dark:text-emerald-300">
-                <span className="font-black text-sm block">🎉 Special Inaugural Issue Support:</span>
+                <span className="font-black text-sm block">Special Inaugural Issue Support:</span>
                 <p className="leading-relaxed">
                   {JOURNAL_METADATA.apcInfo.inauguralOffer}
                 </p>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400 pt-1">
+                <p className="text-xs text-slate-600 dark:text-slate-400 pt-1">
                   {JOURNAL_METADATA.apcInfo.waivers}
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-3 pt-2">
-                <button
-                  onClick={() => handleDownloadTemplate("DOCX")}
+                <a
+                  href="/templates/PJSEI-Paper-Template.docx"
+                  download
                   className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center space-x-1.5 transition cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>{templateDownloaded === "DOCX" ? "Template Saved!" : "Download Word (.DOCX) Template"}</span>
-                </button>
+                  <span>Download Word (.DOCX) Template</span>
+                </a>
 
-                <button
-                  onClick={() => handleDownloadTemplate("LaTeX")}
+                <a
+                  href="/templates/PJSEI-Paper-Template.tex"
+                  download
                   className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-bold text-xs flex items-center space-x-1.5 transition hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>{templateDownloaded === "LaTeX" ? "Template Saved!" : "Download LaTeX Template (.ZIP)"}</span>
-                </button>
+                  <span>Download LaTeX Template (.TEX)</span>
+                </a>
               </div>
             </div>
           </div>
@@ -765,197 +699,60 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
 
         {/* TAB 4: TRACK MANUSCRIPT STATUS */}
         {activeTab === "tracker" && (
-          <div className="space-y-8 max-w-3xl mx-auto">
-            <div className="text-center space-y-2">
-              <h3 className="text-2xl font-black text-[#0B1E3B] dark:text-white">
-                Live Manuscript Status Tracker
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                Track real-time editorial progress, Turnitin desk scan status, and double-blind peer reviewer decisions for Volume 1, Issue 1
+          <div className="space-y-8 max-w-3xl">
+            <div className="space-y-2">
+              <h3 className="text-2xl font-black text-[#0B1E3B] dark:text-white">Track your manuscript</h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                Enter the tracking ID you received when you submitted your paper.
               </p>
             </div>
 
-            {/* Lookup Form */}
-            <form onSubmit={handleTrackSearch} className="flex gap-2">
+            <form onSubmit={handleTrackSearch} className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
-                placeholder="Enter Manuscript ID (e.g., PJSEI-V1I1-MS-101)"
+                aria-label="Tracking ID"
+                placeholder="PJSEI-XXXXXXXX"
                 value={trackerInput}
                 onChange={(e) => {
                   setTrackerInput(e.target.value);
-                  setTrackerNotFound(false);
+                  setTrackerError("");
                 }}
-                className="flex-1 p-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex-1 p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm  text-slate-900 dark:text-white"
               />
               <button
                 type="submit"
-                className="py-3 px-6 rounded-2xl bg-[#0B1E3B] hover:bg-blue-900 text-white font-black text-xs flex items-center space-x-1.5 shadow-md transition cursor-pointer"
+                disabled={tracking}
+                className="py-3 px-6 rounded-xl bg-[#0B1E3B] hover:bg-blue-900 text-white font-bold text-sm flex items-center justify-center gap-2 transition"
               >
-                <Search className="w-4 h-4 text-amber-400" />
-                <span>Track Progress</span>
+                <Search className="w-4 h-4" />
+                {tracking ? "Checking…" : "Check status"}
               </button>
             </form>
 
-            {/* If no result found message */}
-            {trackerNotFound && (
-              <div className="p-6 rounded-3xl border border-dashed text-center space-y-2 dark:border-slate-800">
-                <Info className="w-8 h-8 text-amber-500 mx-auto" />
-                <h4 className="font-bold text-sm text-[#0B1E3B] dark:text-white">
-                  No manuscript found with ID "{trackerInput}"
-                </h4>
-                <p className="text-xs text-slate-500">
-                  Please verify your Manuscript Tracking ID or submit a paper using the online submission form.
+            <FormError message={trackerError} />
+
+            {tracked && (
+              <div
+                role="status"
+                className={`p-6 rounded-2xl border space-y-4 ${darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"}`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-lg  font-bold text-blue-700 dark:text-blue-300">{tracked.id}</span>
+                  <span className="px-3 py-1 rounded-full text-sm font-bold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                    {tracked.status}
+                  </span>
+                </div>
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  {tracked.track}. Submitted on{" "}
+                  {new Date(tracked.submittedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.
                 </p>
                 <button
-                  onClick={() => setIsSubmitModalOpen(true)}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition"
+                  type="button"
+                  onClick={() => onRequestAssistance?.(`Manuscript Tracking Inquiry: ${tracked.id}`)}
+                  className="text-sm font-bold text-blue-700 dark:text-blue-300 underline underline-offset-2"
                 >
-                  Submit a Paper Now →
+                  Contact the editorial desk
                 </button>
-              </div>
-            )}
-
-            {/* Default Helpful State if no query executed yet */}
-            {!trackedStatus && !trackerNotFound && (
-              <div
-                className={`p-8 rounded-3xl border text-center space-y-4 ${
-                  darkMode ? "bg-slate-900/60 border-slate-800" : "bg-white border-slate-200"
-                }`}
-              >
-                <Clock className="w-10 h-10 mx-auto text-blue-500" />
-                <div className="space-y-1">
-                  <h4 className="font-black text-base text-[#0B1E3B] dark:text-white">
-                    Track Your Volume 1, Issue 1 Submissions
-                  </h4>
-                  <p className="text-xs text-slate-500 max-w-md mx-auto">
-                    When you submit a manuscript to PJSEI, you receive a unique tracking ID (e.g. <code>PJSEI-V1I1-MS-...</code>). Enter your ID above to inspect real-time peer-review progress and editorial decisions.
-                  </p>
-                </div>
-                {userSubmissions.length > 0 && (
-                  <div className="pt-2">
-                    <span className="text-xs text-slate-400 block pb-2">Your recent session submissions:</span>
-                    <div className="flex flex-wrap justify-center gap-2">
-                      {userSubmissions.map((sub) => (
-                        <button
-                          key={sub.manuscriptId}
-                          onClick={() => {
-                            setTrackedStatus(sub);
-                            setTrackerInput(sub.manuscriptId);
-                          }}
-                          className="px-3 py-1 rounded-xl bg-blue-50 text-blue-700 font-mono text-xs font-bold border border-blue-200 dark:bg-slate-800 dark:text-blue-300 dark:border-slate-700 hover:scale-105 transition"
-                        >
-                          {sub.manuscriptId}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Tracker Result Card */}
-            {trackedStatus && (
-              <div
-                className={`p-6 sm:p-8 rounded-3xl border shadow-md space-y-6 ${
-                  darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-4 dark:border-slate-800">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                      Manuscript Tracking ID (Volume 1, Issue 1)
-                    </span>
-                    <span className="text-lg font-mono font-black text-blue-600 dark:text-amber-400">
-                      {trackedStatus.manuscriptId}
-                    </span>
-                  </div>
-
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-black ${
-                      trackedStatus.status === "Published"
-                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                        : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                    }`}
-                  >
-                    Current Status: {trackedStatus.status}
-                  </span>
-                </div>
-
-                <div className="space-y-1">
-                  <h4 className="font-extrabold text-sm sm:text-base text-[#0B1E3B] dark:text-white leading-snug">
-                    {trackedStatus.title}
-                  </h4>
-                  <p className="text-xs text-slate-500">
-                    <strong>Corresponding Author:</strong> {trackedStatus.authorName} ({trackedStatus.institution})
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    <strong>Submission Track:</strong> {trackedStatus.track} • Submitted on {trackedStatus.submissionDate}
-                  </p>
-                  {trackedStatus.turnitinScore && (
-                    <p className="text-xs text-emerald-600 dark:text-emerald-400 font-bold pt-1">
-                      🛡️ Plagiarism Audit: {trackedStatus.turnitinScore}
-                    </p>
-                  )}
-                </div>
-
-                {/* Milestones Progress Visualizer */}
-                <div className="space-y-3 pt-2">
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-400 block">
-                    Editorial Milestone Timeline
-                  </span>
-
-                  <div className="grid grid-cols-5 gap-2 text-center text-[11px]">
-                    <div className="space-y-1">
-                      <div className="w-8 h-8 rounded-full bg-emerald-500 text-white font-bold mx-auto flex items-center justify-center">
-                        ✓
-                      </div>
-                      <span className="font-bold block text-slate-700 dark:text-slate-300">Desk Scan</span>
-                      <span className="text-[9px] text-emerald-600 font-semibold">In Review</span>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-400 font-bold mx-auto flex items-center justify-center">
-                        2
-                      </div>
-                      <span className="font-bold block text-slate-700 dark:text-slate-300">Turnitin Check</span>
-                      <span className="text-[9px] text-slate-400">&lt;10% Required</span>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-400 font-bold mx-auto flex items-center justify-center">
-                        3
-                      </div>
-                      <span className="font-bold block text-slate-700 dark:text-slate-300">Peer Review</span>
-                      <span className="text-[9px] text-slate-400">Double-Blind</span>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-400 font-bold mx-auto flex items-center justify-center">
-                        4
-                      </div>
-                      <span className="font-bold block text-slate-700 dark:text-slate-300">Proofing</span>
-                      <span className="text-[9px] text-slate-400">Typesetting</span>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-400 font-bold mx-auto flex items-center justify-center">
-                        5
-                      </div>
-                      <span className="font-bold block text-slate-700 dark:text-slate-300">Publication</span>
-                      <span className="text-[9px] text-slate-400">Vol. 1, Iss. 1</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-blue-50 dark:bg-slate-950 border border-blue-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 flex items-center justify-between">
-                  <span>Questions about your submission or need an official acknowledgement letter?</span>
-                  <button
-                    onClick={() => onRequestAssistance && onRequestAssistance(`Manuscript Tracking Inquiry: ${trackedStatus.manuscriptId}`)}
-                    className="font-extrabold text-blue-600 dark:text-amber-400 hover:underline flex-shrink-0 cursor-pointer"
-                  >
-                    Contact Editorial Desk →
-                  </button>
-                </div>
               </div>
             )}
           </div>
@@ -964,7 +761,7 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
         {/* Global Standards & Open Science Strip */}
         <div className="border-t pt-10 dark:border-slate-800 space-y-4 text-center">
           <div className="space-y-1">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-black uppercase tracking-wider text-slate-400">
               Open Science Standards & Indexing Roadmap
             </span>
             <h4 className="text-sm font-extrabold text-[#0B1E3B] dark:text-white">
@@ -985,7 +782,7 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                 <span className="font-black text-xs text-[#0B1E3B] dark:text-white block">
                   {partner.name}
                 </span>
-                <span className="text-[9px] text-slate-400 block mt-0.5 leading-tight">
+                <span className="text-xs text-slate-400 block mt-0.5 leading-tight">
                   {partner.type}
                 </span>
               </div>
@@ -1006,12 +803,6 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
         isOpen={isSubmitModalOpen}
         onClose={() => setIsSubmitModalOpen(false)}
         darkMode={darkMode}
-        onSubmissionSuccess={(sub) => {
-          setUserSubmissions((prev) => [sub, ...prev]);
-          setTrackedStatus(sub);
-          setTrackerInput(sub.manuscriptId);
-          setActiveTab("tracker");
-        }}
       />
 
       {/* Join Reviewer Board Modal */}
@@ -1027,7 +818,11 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                 Apply for Editorial Board / Reviewer Panel (Vol. 1, Iss. 1)
               </h3>
               <button
-                onClick={() => setIsReviewerModalOpen(false)}
+                onClick={() => {
+                  setIsReviewerModalOpen(false);
+                  setReviewerApplied(false);
+                }}
+                aria-label="Close"
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
               >
                 ✕
@@ -1037,13 +832,8 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
             {reviewerApplied ? (
               <div className="text-center py-6 space-y-3">
                 <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
-                <h4 className="font-black text-lg text-[#0B1E3B] dark:text-white">
-                  Application Submitted!
-                </h4>
-                <p className="text-xs text-slate-500">
-                  Our Editorial Secretariat will evaluate your research profile, Scopus/Google Scholar profile, and
-                  convey appointment credentials within 3 business days.
-                </p>
+                <h4 className="font-black text-lg text-[#0B1E3B] dark:text-white">Application received</h4>
+                <p className="text-sm text-slate-500">Our editorial office will review your profile and contact you by email.</p>
               </div>
             ) : (
               <form onSubmit={handleReviewerSubmit} className="space-y-3 text-xs">
@@ -1109,12 +899,15 @@ export const JournalSection: React.FC<JournalSectionProps> = ({
                   />
                 </div>
 
+                <FormError message={reviewerError} />
+
                 <div className="pt-2">
                   <button
                     type="submit"
+                    disabled={reviewerSending}
                     className="w-full py-3 rounded-xl bg-[#0B1E3B] hover:bg-blue-900 text-white font-black text-xs transition cursor-pointer"
                   >
-                    Submit Reviewer Application
+                    {reviewerSending ? "Sending…" : "Submit application"}
                   </button>
                 </div>
               </form>

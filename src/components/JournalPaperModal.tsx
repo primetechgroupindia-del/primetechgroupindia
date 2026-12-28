@@ -29,8 +29,6 @@ export const JournalPaperModal: React.FC<JournalPaperModalProps> = ({
 }) => {
   const [citationFormat, setCitationFormat] = useState<"IEEE" | "APA" | "BibTeX">("IEEE");
   const [copied, setCopied] = useState(false);
-  const [downloading, setDownloading] = useState(false);
-  const [downloadSuccess, setDownloadSuccess] = useState(false);
 
   if (!paper) return null;
 
@@ -48,8 +46,8 @@ export const JournalPaperModal: React.FC<JournalPaperModalProps> = ({
   title = {${paper.title}},
   author = {${paper.authors.join(" and ")}},
   journal = {Prime Journal of Science, Engineering & Innovation (PJSEI)},
-  volume = {4},
-  number = {2},
+  volume = {${paper.volume}},
+  number = {${paper.issue}},
   pages = {${paper.pages}},
   year = {${paper.year}},
   doi = {${paper.doi}},
@@ -61,15 +59,6 @@ export const JournalPaperModal: React.FC<JournalPaperModalProps> = ({
     navigator.clipboard.writeText(generateCitation());
     setCopied(true);
     setTimeout(() => setCopied(false), 2200);
-  };
-
-  const handleDownloadPdf = () => {
-    setDownloading(true);
-    setTimeout(() => {
-      setDownloading(false);
-      setDownloadSuccess(true);
-      setTimeout(() => setDownloadSuccess(false), 4000);
-    }, 1200);
   };
 
   return (
@@ -85,10 +74,10 @@ export const JournalPaperModal: React.FC<JournalPaperModalProps> = ({
         <div className="flex items-start justify-between border-b pb-4 mb-6 dark:border-slate-800">
           <div className="space-y-1 pr-6">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
                 {paper.track}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 flex items-center space-x-1">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 flex items-center space-x-1">
                 <CheckCircle2 className="w-3 h-3" />
                 <span>Open Access (CC BY 4.0)</span>
               </span>
@@ -142,31 +131,31 @@ export const JournalPaperModal: React.FC<JournalPaperModalProps> = ({
           }`}
         >
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase font-bold">DOI Identifier</span>
+            <span className="text-slate-400 block text-xs uppercase font-bold">DOI Identifier</span>
             <a
               href={`https://doi.org/${paper.doi}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-600 dark:text-blue-400 hover:underline font-mono text-[11px] font-bold flex items-center space-x-1"
+              className="text-blue-600 dark:text-blue-400 hover:underline font-mono text-xs font-bold flex items-center space-x-1"
             >
               <span>{paper.doi}</span>
               <ExternalLink className="w-3 h-3" />
             </a>
           </div>
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase font-bold">Review History</span>
+            <span className="text-slate-400 block text-xs uppercase font-bold">Review History</span>
             <span className="font-medium">
               Rec: {paper.receivedDate.split(" ")[0]} • Acc: {paper.acceptedDate.split(" ")[0]}
             </span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase font-bold">Published Online</span>
+            <span className="text-slate-400 block text-xs uppercase font-bold">Published Online</span>
             <span className="font-medium text-emerald-600 dark:text-emerald-400">
               {paper.publishedDate}
             </span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[10px] uppercase font-bold">Article Metrics</span>
+            <span className="text-slate-400 block text-xs uppercase font-bold">Article Metrics</span>
             <span className="font-bold text-[#0B1E3B] dark:text-white">
               {paper.viewsCount} Views • {paper.downloadsCount} PDFs • {paper.citationsCount} Cites
             </span>
@@ -201,14 +190,17 @@ export const JournalPaperModal: React.FC<JournalPaperModalProps> = ({
 
         {/* Action Buttons: PDF Download & Cite */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-          <button
-            onClick={handleDownloadPdf}
-            disabled={downloading}
-            className="py-3 px-4 rounded-2xl bg-[#0B1E3B] hover:bg-blue-900 text-white font-black text-sm flex items-center justify-center space-x-2 shadow-md transition"
-          >
-            <Download className="w-4 h-4 text-amber-400" />
-            <span>{downloading ? "Preparing Galley Proof PDF..." : "Download Full-Text PDF (Open Access)"}</span>
-          </button>
+          {paper.pdfUrl && (
+            <a
+              href={paper.pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-3 px-4 rounded-2xl bg-[#0B1E3B] hover:bg-blue-900 text-white font-black text-sm flex items-center justify-center space-x-2 transition"
+            >
+              <Download className="w-4 h-4 text-amber-400" />
+              <span>Open full-text PDF</span>
+            </a>
+          )}
 
           <a
             href={`https://doi.org/${paper.doi}`}
@@ -221,14 +213,6 @@ export const JournalPaperModal: React.FC<JournalPaperModalProps> = ({
           </a>
         </div>
 
-        {downloadSuccess && (
-          <div className="p-3 mb-6 rounded-xl bg-emerald-50 border border-emerald-200 dark:bg-emerald-950/50 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs flex items-center space-x-2 font-bold">
-            <Check className="w-4 h-4" />
-            <span>
-              Article PDF downloaded successfully! Registered with Crossref DOI: {paper.doi}.
-            </span>
-          </div>
-        )}
 
         {/* Citation Generator Box */}
         <div

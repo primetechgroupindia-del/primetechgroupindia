@@ -1,4 +1,3 @@
-import { authFetch } from "../cms/api";
 import React, { useEffect, useState } from "react";
 import { Download, ExternalLink, RotateCcw, Upload } from "lucide-react";
 import { SITE_ROUTES } from "../routes";
@@ -135,6 +134,8 @@ interface InquiryRecord {
   message: string;
   timestamp: string;
   status: string;
+  details?: Record<string, string>;
+  fileName?: string | null;
   appointmentDate?: string;
   appointmentTime?: string;
 }
@@ -142,13 +143,18 @@ interface InquiryRecord {
 export const InquiriesView: React.FC = () => {
   const t = useT();
   const [rows, setRows] = useState<InquiryRecord[]>([]);
+  const [statuses, setStatuses] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const load = async () => {
     setLoading(true);
+    setError("");
     try {
-      const res = await authFetch("/api/admin/inquiries");
-      const d = await res.json();
-      setRows((d.records || []).slice().sort((a: InquiryRecord, b: InquiryRecord) => (a.timestamp < b.timestamp ? 1 : -1)));
+      const d = await adminFetch("/api/admin/inquiries");
+      setRows(d.records);
+      setStatuses(d.statuses);
+    } catch (e: any) {
+      setError(e.message);
     } finally {
       setLoading(false);
     }
@@ -157,12 +163,29 @@ export const InquiriesView: React.FC = () => {
     load();
   }, []);
   const setStatus = async (id: string, status: string) => {
-    await authFetch("/api/admin/inquiries/status", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status }) });
-    setRows((r) => r.map((x) => (x.id === id ? { ...x, status } : x)));
+    setError("");
+    try {
+      await adminFetch("/api/admin/inquiries/status", { method: "POST", body: JSON.stringify({ id, status }) });
+      setRows((r) => r.map((x) => (x.id === id ? { ...x, status } : x)));
+    } catch (e: any) {
+      setError(e.message);
+    }
+  };
+  const openFile = async (id: string) => {
+    setError("");
+    const tab = window.open("", "_blank"); // opened first, otherwise browsers block it
+    try {
+      const { url } = await adminFetch("/api/admin/inquiries/file", { method: "POST", body: JSON.stringify({ id }) });
+      if (tab) tab.location.href = url;
+    } catch (e: any) {
+      tab?.close();
+      setError(e.message);
+    }
   };
   return (
     <div>
-      <PageTitle title="Inquiries & Appointments" subtitle="Requests sent from the website contact and booking forms." right={<Btn onClick={load}>Refresh</Btn>} />
+      <PageTitle title="Inquiries & Appointments" subtitle="Everything visitors send from the website: inquiries, appointments, manuscripts, book proposals and newsletter sign-ups." right={<Btn onClick={load}>Refresh</Btn>} />
+      {error && <p role="alert" className="mb-4 text-sm font-semibold text-red-600">{error}</p>}
       <Card className="!p-0 overflow-x-auto">
         {loading ? (
           <p className={`p-6 text-sm ${t.muted}`}>Loading…</p>
@@ -200,12 +223,24 @@ export const InquiriesView: React.FC = () => {
                       </div>
                     )}
                   </td>
-                  <td className="p-3 text-xs max-w-xs whitespace-pre-wrap">{r.message}</td>
+                  <td className="p-3 text-xs max-w-xs whitespace-pre-wrap break-words">
+                    {r.message}
+                    {Object.entries(r.details || {}).map(([k, v]) => (
+                      <div key={k} className={t.muted}>
+                        <b>{k}:</b> {v}
+                      </div>
+                    ))}
+                    {r.fileName && (
+                      <button type="button" onClick={() => openFile(r.id)} className="mt-1 font-bold underline">
+                        Open {r.fileName}
+                      </button>
+                    )}
+                  </td>
                   <td className="p-3">
                     <select className={`${inputBase} ${t.input} !py-1 !text-xs`} value={r.status} onChange={(e) => setStatus(r.id, e.target.value)}>
-                      <option>Pending Admin Review</option>
-                      <option>Confirmed</option>
-                      <option>Completed</option>
+                      {statuses.map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
                     </select>
                   </td>
                 </tr>

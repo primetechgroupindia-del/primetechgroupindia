@@ -26,13 +26,13 @@ export const BlogSection: React.FC<BlogSectionProps> = ({ darkMode }) => {
   return (
     <section
       id="blog"
-      className={`py-20 transition-colors ${
+      className={`pt-6 pb-14 transition-colors ${
         darkMode ? "bg-slate-950 text-white" : "bg-white text-slate-900"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+        <div className="max-w-3xl mb-10 space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 bg-blue-500/10 px-3 py-1 rounded-full">
             Technical Insights
           </span>
@@ -68,7 +68,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({ darkMode }) => {
           {filteredPosts.map((post) => (
             <div
               key={post.id}
-              className={`rounded-3xl border overflow-hidden transition-all duration-300 glass-panel flex flex-col justify-between hover:-translate-y-1 ${
+              className={`rounded-3xl border overflow-hidden transition-all duration-300 glass-panel flex flex-col justify-between ${
                 darkMode ? "bg-slate-900/80 border-slate-800 hover:border-blue-500/50" : "bg-white/90 border-slate-200/90 hover:border-blue-400 shadow-xs"
               }`}
             >
@@ -79,7 +79,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({ darkMode }) => {
                     alt={post.title}
                     className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                   />
-                  <span className="absolute top-3.5 left-3.5 bg-blue-600 text-white text-[10px] font-extrabold uppercase px-3 py-1 rounded-lg shadow-sm">
+                  <span className="absolute top-3.5 left-3.5 bg-blue-600 text-white text-xs font-extrabold uppercase px-3 py-1 rounded-lg shadow-sm">
                     {post.category}
                   </span>
                 </div>
@@ -101,7 +101,7 @@ export const BlogSection: React.FC<BlogSectionProps> = ({ darkMode }) => {
                     {post.title}
                   </h3>
 
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
+                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
                     {post.summary}
                   </p>
 

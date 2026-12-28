@@ -30,13 +30,13 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ darkMode }) => {
   return (
     <section
       id="gallery"
-      className={`py-20 transition-colors ${
+      className={`pt-6 pb-14 transition-colors ${
         darkMode ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-900"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+        <div className="max-w-3xl mb-10 space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 bg-blue-500/10 px-3 py-1 rounded-full">
             Project Showcase
           </span>
@@ -75,7 +75,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ darkMode }) => {
               <div
                 key={item.id}
                 onClick={() => setActiveLightbox(item)}
-                className={`group cursor-pointer rounded-3xl overflow-hidden border transition-all duration-300 hover:-translate-y-1.5 glass-panel ${
+                className={`group cursor-pointer rounded-3xl overflow-hidden border transition-all duration-300.5 glass-panel ${
                   isSpanTwo ? "sm:col-span-2 lg:col-span-2" : ""
                 } ${
                   darkMode ? "bg-slate-900/80 border-slate-800 hover:border-blue-500/50" : "bg-white/90 border-slate-200/90 hover:border-blue-400 shadow-xs"
@@ -92,7 +92,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ darkMode }) => {
                       <Eye className="w-6 h-6" />
                     </div>
                   </div>
-                  <span className="absolute top-3 left-3 bg-blue-600 text-white text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-lg shadow-sm">
+                  <span className="absolute top-3 left-3 bg-blue-600 text-white text-xs font-extrabold uppercase px-2.5 py-1 rounded-lg shadow-sm">
                     {item.category}
                   </span>
                 </div>
@@ -105,7 +105,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ darkMode }) => {
                     {item.description}
                   </p>
                   {item.clientLocation && (
-                    <div className="flex items-center space-x-1 text-[11px] text-slate-500 dark:text-slate-400 pt-1 font-medium">
+                    <div className="flex items-center space-x-1 text-xs text-slate-500 dark:text-slate-400 pt-1 font-medium">
                       <MapPin className="w-3.5 h-3.5 text-amber-500" />
                       <span>{item.clientLocation} ({item.year})</span>
                     </div>

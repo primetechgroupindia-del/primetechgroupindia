@@ -1,15 +1,11 @@
 import React, { useState, useEffect, useRef, Suspense, lazy } from "react";
-import { Sun, Moon } from "lucide-react";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { ChatbotDrawer } from "./components/ChatbotDrawer";
 import { EstimatorWidget } from "./components/EstimatorWidget";
-import { PortalsModal } from "./components/PortalsModal";
 import { SearchModal } from "./components/SearchModal";
 import { AppointmentModal } from "./components/AppointmentModal";
-import { CustomDomainModal } from "./components/CustomDomainModal";
 import { BookSubmissionModal } from "./components/BookSubmissionModal";
-import { SiteEffects } from "./components/SiteEffects";
 import { EngineeringProject } from "./types";
 import { usePathname, navigateTo } from "./lib/router";
 import { routeById, routeByPath } from "./routes";
@@ -33,6 +29,7 @@ const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
 const PatentsPage = lazy(() => import("./pages/PatentsPage"));
 const OnlineServicesPage = lazy(() => import("./pages/OnlineServicesPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 const PAGE_COMPONENTS: Record<string, React.LazyExoticComponent<React.FC<PageProps>>> = {
@@ -56,10 +53,8 @@ export default function App() {
     return false;
   });
   const [isEstimatorOpen, setIsEstimatorOpen] = useState<boolean>(false);
-  const [isPortalsOpen, setIsPortalsOpen] = useState<boolean>(false);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState<boolean>(false);
-  const [isDomainModalOpen, setIsDomainModalOpen] = useState<boolean>(false);
   const [isBookSubmissionOpen, setIsBookSubmissionOpen] = useState<boolean>(false);
   const [contactPrefillService, setContactPrefillService] = useState<string>("");
 
@@ -91,6 +86,10 @@ export default function App() {
       document.title = customTitle;
     } else if (currentRoute && currentRoute.id !== "home") {
       document.title = `${currentRoute.title} | Prime Tech Group India`;
+    } else if (pathname === "/privacy") {
+      document.title = "Privacy | Prime Tech Group";
+    } else if (!currentRoute) {
+      document.title = "Page not found | Prime Tech Group";
     } else if (baseTitle.current) {
       document.title = baseTitle.current;
     }
@@ -127,6 +126,12 @@ export default function App() {
     handleNavigate("contact");
   };
 
+  // A plain visit to Contact must not keep the previous project or service
+  const handleMenuNavigate = (sectionId: string) => {
+    setContactPrefillService("");
+    handleNavigate(sectionId);
+  };
+
   const handleRequestService = (serviceName: string) => {
     setContactPrefillService(serviceName);
     handleNavigate("contact");
@@ -144,10 +149,10 @@ export default function App() {
     onRequestProject: handleRequestProject,
     onOpenEstimator: () => setIsEstimatorOpen(true),
     onOpenSubmitModal: () => setIsBookSubmissionOpen(true),
-    onOpenAuthorPortal: () => setIsPortalsOpen(true),
+    onOpenAppointment: () => setIsAppointmentModalOpen(true),
     contactPrefillService,
   };
-  const ActivePage = currentRoute ? PAGE_COMPONENTS[currentRoute.id] : NotFoundPage;
+  const ActivePage = currentRoute ? PAGE_COMPONENTS[currentRoute.id] : pathname === "/privacy" ? PrivacyPage : NotFoundPage;
 
   // Super Admin panel (own screen, no website chrome)
   if (isAdminRoute) {
@@ -170,9 +175,6 @@ export default function App() {
         darkMode ? "bg-[#071326] text-slate-100" : "bg-[#F8FAFC] text-slate-900"
       }`}
     >
-      {/* Visual effects layer (scroll progress, cursor glow, 3D tilt/reveal) */}
-      <SiteEffects darkMode={darkMode} routeKey={pathname} />
-
       {/* Super Admin visual-edit layer (applies saved edits; editor UI only for admins) */}
       <DomOverrides />
       <AnnouncementBar />
@@ -187,15 +189,13 @@ export default function App() {
         darkMode={darkMode}
         toggleDarkMode={toggleDarkMode}
         onOpenSearch={() => setIsSearchOpen(true)}
-        onOpenPortals={() => setIsPortalsOpen(true)}
         onOpenAppointment={() => setIsAppointmentModalOpen(true)}
-        onOpenDomainModal={() => setIsDomainModalOpen(true)}
-        onNavigate={handleNavigate}
-        activeSection={currentRoute?.id ?? "home"}
+        onNavigate={handleMenuNavigate}
+        activeSection={currentRoute?.id ?? ""}
       />
 
       {/* Main Content: one page at a time */}
-      <main className="pt-16 sm:pt-20">
+      <main className="pt-16 md:pt-24">
         <Suspense
           fallback={
             <div className="min-h-[60vh] flex items-center justify-center">
@@ -216,33 +216,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <Footer onNavigate={handleNavigate} darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
-
-      {/* Floating Theme Quick Selector (Bottom Left) */}
-      <div className="fixed bottom-6 left-6 z-40">
-        <button
-          type="button"
-          onClick={toggleDarkMode}
-          title={darkMode ? "Switch to Light Theme" : "Switch to Dark Theme"}
-          className={`flex items-center space-x-2 px-3.5 py-2 rounded-full border shadow-lg transition-all duration-300 hover:scale-105 ${
-            darkMode
-              ? "bg-[#0B1E3B]/90 hover:bg-[#0F284E] text-amber-300 border-blue-800 backdrop-blur-md"
-              : "bg-white/95 hover:bg-slate-50 text-slate-900 border-slate-300 shadow-md backdrop-blur-md"
-          }`}
-        >
-          {darkMode ? (
-            <>
-              <Sun className="w-4 h-4 text-amber-400" />
-              <span className="text-xs font-black">Light Mode</span>
-            </>
-          ) : (
-            <>
-              <Moon className="w-4 h-4 text-blue-700" />
-              <span className="text-xs font-black">Dark Mode</span>
-            </>
-          )}
-        </button>
-      </div>
+      <Footer onNavigate={handleMenuNavigate} />
 
       {/* Floating Interactive Assistants & Modals */}
       <ChatbotDrawer darkMode={darkMode} />
@@ -251,12 +225,6 @@ export default function App() {
         isOpen={isEstimatorOpen}
         onClose={() => setIsEstimatorOpen(false)}
         onRequestQuote={handleEstimatorQuote}
-        darkMode={darkMode}
-      />
-
-      <PortalsModal
-        isOpen={isPortalsOpen}
-        onClose={() => setIsPortalsOpen(false)}
         darkMode={darkMode}
       />
 
@@ -276,12 +244,6 @@ export default function App() {
       <AppointmentModal
         isOpen={isAppointmentModalOpen}
         onClose={() => setIsAppointmentModalOpen(false)}
-        darkMode={darkMode}
-      />
-
-      <CustomDomainModal
-        isOpen={isDomainModalOpen}
-        onClose={() => setIsDomainModalOpen(false)}
         darkMode={darkMode}
       />
     </div>

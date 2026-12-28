@@ -27,9 +27,9 @@ export const PageShell: React.FC<PageShellProps> = ({ pageId, darkMode, onNaviga
   return (
     <div className="page-enter">
       {/* Breadcrumb bar */}
-      <div className={`pt-8 pb-3 ${darkMode ? "bg-[#071326]" : "bg-[#F8FAFC]"}`}>
+      <div className={`pt-6 pb-1 ${darkMode ? "bg-[#071326]" : "bg-[#F8FAFC]"}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label="Breadcrumb" className={`flex items-center gap-1.5 text-xs font-semibold ${muted}`}>
+          <nav aria-label="Breadcrumb" className={`flex items-center gap-1.5 text-sm font-medium ${muted}`}>
             <button
               type="button"
               onClick={() => onNavigate("home")}
@@ -41,19 +41,6 @@ export const PageShell: React.FC<PageShellProps> = ({ pageId, darkMode, onNaviga
             <ChevronRight className="w-3.5 h-3.5 opacity-60" />
             <span className={darkMode ? "text-amber-300" : "text-blue-700"}>{route?.label}</span>
           </nav>
-
-          <button
-            type="button"
-            onClick={() => onNavigate("home")}
-            className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border transition ${
-              darkMode
-                ? "border-blue-800 text-slate-200 hover:border-amber-400 hover:text-amber-300"
-                : "border-slate-300 text-slate-700 hover:border-blue-500 hover:text-blue-700"
-            }`}
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Back to Home
-          </button>
         </div>
       </div>
 
@@ -68,7 +55,7 @@ export const PageShell: React.FC<PageShellProps> = ({ pageId, darkMode, onNaviga
               onClick={() => onNavigate(prev.id)}
               className={`text-left rounded-2xl border p-5 transition shadow-sm ${card}`}
             >
-              <span className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 ${muted}`}>
+              <span className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1 ${muted}`}>
                 <ArrowLeft className="w-3.5 h-3.5" /> Previous page
               </span>
               <span className="block mt-1 text-base font-black">{prev.label}</span>
@@ -82,7 +69,7 @@ export const PageShell: React.FC<PageShellProps> = ({ pageId, darkMode, onNaviga
               onClick={() => onNavigate(next.id)}
               className={`text-left sm:text-right rounded-2xl border p-5 transition shadow-sm ${card}`}
             >
-              <span className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 sm:justify-end ${muted}`}>
+              <span className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1 sm:justify-end ${muted}`}>
                 Next page <ArrowRight className="w-3.5 h-3.5" />
               </span>
               <span className="block mt-1 text-base font-black">{next.label}</span>

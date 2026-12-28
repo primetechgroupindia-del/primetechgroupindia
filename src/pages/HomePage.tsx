@@ -6,8 +6,8 @@ import type { PageProps } from "./types";
 /** Separate page file: / (landing) */
 const HomePage: React.FC<PageProps> = (p) => (
   <div className="page-enter">
-    <HeroSection darkMode={p.darkMode} onNavigate={p.onNavigate} onOpenEstimator={p.onOpenEstimator} />
-    <DivisionsOverview darkMode={p.darkMode} onNavigate={p.onNavigate} />
+    <HeroSection onNavigate={p.onNavigate} onOpenEstimator={p.onOpenEstimator} onOpenAppointment={p.onOpenAppointment} />
+    <DivisionsOverview onNavigate={p.onNavigate} />
   </div>
 );
 

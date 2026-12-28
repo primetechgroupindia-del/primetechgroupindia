@@ -19,13 +19,13 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
 
   return (
     <section
-      className={`py-20 transition-colors ${
+      className={`pt-6 pb-14 transition-colors ${
         darkMode ? "bg-slate-900 text-white" : "bg-slate-50 text-slate-900"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+        <div className="max-w-3xl mb-10 space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-amber-500 bg-amber-500/10 px-3 py-1 rounded-full">
             Client Success Stories
           </span>
@@ -63,7 +63,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
             return (
               <div
                 key={item.id}
-                className={`p-6 sm:p-7 rounded-3xl border transition-all duration-300 glass-panel flex flex-col justify-between hover:-translate-y-1 ${
+                className={`p-6 sm:p-7 rounded-3xl border transition-all duration-300 glass-panel flex flex-col justify-between ${
                   isFeatured ? "bg-gradient-to-br from-amber-950/20 via-slate-900/80 to-slate-900/90" : ""
                 } ${
                   darkMode
@@ -78,13 +78,13 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                         <Star key={i} className="w-4 h-4 fill-amber-400" />
                       ))}
                     </div>
-                    <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                    <span className="text-xs font-extrabold uppercase px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20">
                       {item.type}
                     </span>
                   </div>
 
                   <Quote className="w-8 h-8 text-amber-500/30 mb-2" />
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed italic mb-6">
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed italic mb-6">
                     "{item.quote}"
                   </p>
                 </div>
@@ -97,7 +97,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                   />
                   <div>
                     <h4 className="font-extrabold text-sm leading-snug text-slate-900 dark:text-white">{item.name}</h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       {item.role}, {item.organization}
                     </p>
                   </div>

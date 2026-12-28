@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { X, BookOpen, Send, CheckCircle2, FileText, Sparkles, Upload, User, Mail, Phone, Building } from "lucide-react";
+import { sendSubmission } from "../lib/submit";
+import { FormError } from "./FormError";
 import { COMPANY_INFO } from "../data/companyData";
 
 interface BookSubmissionModalProps {
@@ -30,16 +32,25 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
 
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [ticketId, setTicketId] = useState("");
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    setError("");
+    try {
+      const { authorName, email, phone, synopsis, bookTitle, ...details } = formData;
+      const { ticketId } = await sendSubmission("Book Proposal", { name: authorName, email, phone, service: bookTitle, message: synopsis, details });
+      setTicketId(ticketId);
       setSubmitted(true);
-    }, 1000);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleReset = () => {
@@ -55,7 +66,7 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
         }`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-6">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
               <BookOpen className="w-5 h-5" />
@@ -67,7 +78,7 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-400 hover:text-white transition"
+            className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -78,14 +89,13 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
             <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h4 className="text-2xl font-black text-emerald-400">Proposal Submitted Successfully!</h4>
-            <p className="text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-              Thank you, <strong>{formData.authorName}</strong>. Our editorial team at PrimeTech Publication has received your proposal for <em>"{formData.bookTitle}"</em>. Our Senior Editor will reach out within 24-48 hours.
+            <h4 className="text-2xl font-black text-emerald-400">Proposal received</h4>
+            <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto leading-relaxed">
+              Thank you, <strong>{formData.authorName}</strong>. We have received your proposal for <em>"{formData.bookTitle}"</em>. Your reference number is <strong className="font-mono">{ticketId}</strong>.
             </p>
-            <div className="p-4 rounded-2xl bg-slate-800/50 border border-slate-700/60 text-xs text-slate-400 max-w-md mx-auto text-left space-y-1">
+            <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 text-xs text-slate-400 max-w-md mx-auto text-left space-y-1">
               <p>• <strong>Editorial Desk:</strong> {COMPANY_INFO.email}</p>
               <p>• <strong>Helpline:</strong> {COMPANY_INFO.phone}</p>
-              <p>• <strong>Official Allotment:</strong> ISBN & Legal Copyright Assistance included</p>
             </div>
             <button
               onClick={handleReset}
@@ -109,7 +119,7 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
                     placeholder="e.g., Dr. Roshan Raut / Prof. Sharma"
                     value={formData.authorName}
                     onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -126,7 +136,7 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
                     placeholder="author@university.edu"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -145,7 +155,7 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
                     placeholder="+91 98765 43210"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -161,7 +171,7 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
                     placeholder="Department of Physics / Chemistry / Engg"
                     value={formData.institution}
                     onChange={(e) => setFormData({ ...formData, institution: e.target.value })}
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -179,7 +189,7 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
                   placeholder="e.g., Applied Physics & Material Science for Engineers"
                   value={formData.bookTitle}
                   onChange={(e) => setFormData({ ...formData, bookTitle: e.target.value })}
-                  className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -192,7 +202,7 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
                 <select
                   value={formData.subjectCategory}
                   onChange={(e) => setFormData({ ...formData, subjectCategory: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                 >
                   <option value="Basic Science & Chemistry">Basic Science & Chemistry</option>
                   <option value="Applied Physics">Applied Physics</option>
@@ -210,7 +220,7 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
                 <select
                   value={formData.targetAudience}
                   onChange={(e) => setFormData({ ...formData, targetAudience: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                 >
                   <option value="Diploma / Polytechnic">Diploma / Polytechnic</option>
                   <option value="BE / BTech First Year">BE / BTech First Year</option>
@@ -227,7 +237,7 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
                 <select
                   value={formData.isbnRequired}
                   onChange={(e) => setFormData({ ...formData, isbnRequired: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                 >
                   <option value="Yes">Yes (Require ISBN & Barcode)</option>
                   <option value="Already Have">Already Have</option>
@@ -246,7 +256,7 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
                 placeholder="Describe chapter breakdown, key pedagogical highlights, target curriculum, etc."
                 value={formData.synopsis}
                 onChange={(e) => setFormData({ ...formData, synopsis: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -261,7 +271,7 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
                   placeholder="https://drive.google.com/your-manuscript-draft"
                   value={formData.fileLink}
                   onChange={(e) => setFormData({ ...formData, fileLink: e.target.value })}
-                  className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -277,11 +287,12 @@ export const BookSubmissionModal: React.FC<BookSubmissionModalProps> = ({
                 ) : (
                   <>
                     <Send className="w-4 h-4" />
-                    <span>Submit to PrimeTech Editorial Board</span>
+                    <span>Submit proposal</span>
                   </>
                 )}
               </button>
             </div>
+            <FormError message={error} />
           </form>
         )}
       </div>
