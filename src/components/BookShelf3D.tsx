@@ -41,8 +41,8 @@ const Book3D: React.FC<{ book: Book; color: string; draw: boolean; onOpen: () =>
           {cover && <img src={cover} alt="" className="book3d-image" />}
         </span>
       </span>
-      <span className="mt-6 block text-sm font-semibold leading-snug line-clamp-2 text-[#0B1E3B] dark:text-white group-hover:underline underline-offset-4">{book.title}</span>
-      <span className="mt-1 block text-sm line-clamp-1 text-slate-600 dark:text-slate-400">{book.author}</span>
+      <span className="mt-6 text-sm font-semibold leading-snug line-clamp-2 text-[#0B1E3B] dark:text-white group-hover:underline underline-offset-4">{book.title}</span>
+      <span className="mt-1 text-sm line-clamp-1 text-slate-600 dark:text-slate-400">{book.author}</span>
     </button>
   );
 };
@@ -63,7 +63,7 @@ export const BookShelf3D: React.FC<{ onNavigate: (id: string) => void }> = ({ on
   const books = useMemo<Book[]>(() => {
     const seen = new Set<string>();
     const fresh = uploads
-      .map((u: any) => ({ key: String(u.id), title: tidy(u.title), author: tidy(u.details?.Author || ""), isbn: (u.details?.ISBN || u.title).trim(), pdf: `/api/publications/${u.id}/pdf` }))
+      .map((u: any) => ({ key: String(u.id), title: tidy(u.title.replace(/\sAUTHORS?\s.*$/i, "")), author: tidy(u.details?.Author || ""), isbn: (u.details?.ISBN || u.title).trim(), pdf: `/api/publications/${u.id}/pdf` }))
       .filter((b) => !seen.has(b.isbn) && seen.add(b.isbn))
       .slice(0, 8);
     return fresh.length ? fresh : PUBLISHED_BOOKS.map((b) => ({ key: b.id, title: b.title, author: b.authors.map((a) => a.name).join(", ") }));
